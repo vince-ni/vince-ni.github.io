@@ -1,0 +1,187 @@
+/* Print stylesheet — Cmd+P → ATS-friendly single-column PDF
+   Hides web-only elements, collapses layout, drops colors. */
+
+@media print {
+
+  body {
+    background: white;
+    color: black;
+    font-size: 10pt;
+    line-height: 1.4;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .container {
+    max-width: none;
+    padding: 0.4in 0.5in;
+  }
+
+  a {
+    color: black;
+    text-decoration: none;
+  }
+
+  /* ============ Hero compact ============ */
+
+  .hero {
+    margin-bottom: 0.8rem;
+    page-break-after: avoid;
+  }
+
+  .hero__name {
+    font-size: 18pt;
+    margin-bottom: 0.15rem;
+  }
+
+  .hero__tagline {
+    font-size: 11pt;
+    margin-bottom: 0.4rem;
+    font-weight: 500;
+  }
+
+  .hero__sub {
+    font-size: 10pt;
+    margin-bottom: 0.4rem;
+    line-height: 1.4;
+  }
+
+  .hero__meta {
+    font-size: 9pt;
+    gap: 0.2rem 0.9rem;
+  }
+
+  .hero__meta a {
+    color: black;
+  }
+
+  /* ============ Sections compact ============ */
+
+  .section {
+    margin-bottom: 0.9rem;
+    page-break-inside: avoid;
+  }
+
+  .section__title {
+    font-size: 9.5pt;
+    margin-bottom: 0.4rem;
+    padding-bottom: 0.2rem;
+    color: black;
+    border-bottom: 0.5pt solid #999;
+  }
+
+  /* ============ Prose compact ============ */
+
+  .prose p {
+    margin-bottom: 0.4rem;
+  }
+
+  /* ============ Work compact ============ */
+
+  .work {
+    margin-bottom: 0.8rem;
+    page-break-inside: avoid;
+  }
+
+  .work__title {
+    font-size: 11pt;
+  }
+
+  .work__meta {
+    font-size: 9pt;
+    margin-bottom: 0.3rem;
+  }
+
+  .work__body {
+    font-size: 9.5pt;
+    margin-bottom: 0.3rem;
+    line-height: 1.4;
+  }
+
+  /* ============ Experience compact ============ */
+
+  .experience__role {
+    margin-bottom: 0.4rem;
+  }
+
+  .experience__period {
+    font-size: 9pt;
+  }
+
+  .experience__title {
+    font-size: 10pt;
+  }
+
+  .experience__note {
+    font-size: 8.5pt;
+  }
+
+  /* ============ Education compact ============ */
+
+  .education {
+    margin-bottom: 0.5rem;
+  }
+
+  .education__meta {
+    font-size: 9pt;
+  }
+
+  .education__detail {
+    font-size: 9pt;
+  }
+
+  /* ============ Skills compact ============ */
+
+  .skills {
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0.6rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .skills__col-title {
+    font-size: 9pt;
+    margin-bottom: 0.3rem;
+  }
+
+  .skills__col ul {
+    font-size: 8.5pt;
+    color: black;
+  }
+
+  .skills__col li {
+    margin-bottom: 0.2rem;
+    line-height: 1.35;
+  }
+
+  .skills__lang {
+    font-size: 8.5pt;
+    color: black;
+    padding-top: 0.4rem;
+  }
+
+  /* Hide screen-only elements in PDF */
+
+  .section--contact,
+  .footer,
+  .hero__status,
+  .print-cta {
+    display: none;
+  }
+
+  /* Reset card styling for ATS-safe single-column flow */
+
+  .work {
+    background: white;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    margin-bottom: 0.8rem;
+  }
+
+  /* Page setup */
+
+  @page {
+    margin: 0.4in;
+    size: letter;
+  }
+}
