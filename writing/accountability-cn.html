@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 时代最贵的岗位，是出考卷的人 · Vince Ni</title>
+  <meta name="description" content="两个判断的一手证据核验：agent 时代最值钱的环节正从执行转移到判对错；最稀缺的是定义目标、设计判卷、承担后果三合一的人。含如实呈现的反方证据。">
+  <meta name="author" content="Vince Ni (Shenjunyan Ni)">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../article.css">
+</head>
+<body>
+  <main class="container">
+    <header class="article-header">
+      <a class="article-back" href="../index.html">← Vince Ni</a>
+      <h1 class="article-title">AI 时代最贵的岗位，是出考卷的人</h1>
+      <p class="article-subtitle">两个判断的一手证据核验——包括打脸的那部分。</p>
+      <p class="article-meta"><span>2026 年 8 月</span><span>·</span><span>证据型长文</span></p>
+    </header>
+
+    <div class="prose">
+      <h2>一个反常识的价签</h2>
+      <p>2026 年，Anthropic 官网挂着一个岗位：Research Engineer, Model Evaluations，年薪区间 50 万到 85 万美元<a href="#ref1">[1]</a>。这个岗位不训练模型，不写产品，它的职责用招聘页原话说，是把模糊的" 智能 "概念变成 "clear, defensible metrics"——清晰的、可辩护的度量标准<a href="#ref1">[1]</a>。</p>
+      <p>翻译一下：这是一个专职出考卷的人。而一家前沿实验室愿意为出考卷的人，开出和顶级研究员平起平坐的价码。</p>
+      <p>这个价签背后，是我想讨论的两个判断。第一，在 agent 化的工作系统里，最值钱的环节正在从" 执行 "转移到" 判对错 "——评估与验证层。第二，未来最稀缺的不是会用 AI 的人，而是能为 AI 的产出负全责的人：定义目标、设计判卷标准、承担后果，三件事长在同一个人身上。</p>
+      <p>这两个判断听起来像鸡汤。所以下面全部用一手证据说话——包括打脸的那部分。</p>
+
+      <h2>执行为什么在贬值</h2>
+      <p>先看劳动力市场的真实数据。斯坦福数字经济实验室 2025 年 11 月的工作论文，用 ADP 工资单微观数据（每月覆盖数百万工人，2021 年初到 2025 年 9 月）做了一件事：把 AI 高暴露职业里的年轻人和有经验的人分开看。结果是，22 到 25 岁的早期职业工人在这些职业中出现了 16% 的相对就业下降（控制企业层面冲击之后），而同一批职业里的有经验工人，就业几乎纹丝不动<a href="#ref2">[2]</a>。</p>
+      <p>更关键的是下降发生在哪里。研究者用 Anthropic Economic Index 对真实使用数据的分类，把职业分成" AI 主要用来自动化 "和" AI 主要用来增强 "两类——就业下降集中在前者，而在增强为主的职业里，年轻人就业反而在涨<a href="#ref2">[2]</a>。</p>
+      <p>作者给出的机制假说值得逐字咀嚼：AI 可能正在自动化那些 "codifiable, checkable" 的任务——可编码、可核对的任务，恰恰是历史上初级岗位存在的理由；同时在补强有经验者承担的判断密集、客户密集、流程密集的部分<a href="#ref2">[2]</a>。注意，这是作者的解释性假说，不是直接测量。但方向清楚：被吃掉的是" 照着标准干、干完能对答案 "的执行，留下来升值的是" 标准本身怎么定 "的判断。</p>
+      <p>这不是新故事。经济学家 Agrawal、Gans 和 Goldfarb 早在生成式 AI 爆发前就给出了框架：机器学习本质上是预测技术，而预测只是决策的一个输入；完整的决策还需要一个独立环节——评估不同结果的收益与代价的判断（judgment）<a href="#ref3">[3]</a>。当预测变得便宜，谁贬值谁升值一目了然：他们的原例子是，核心技能就是预测本身的岗位（比如筛简历的 HR）价值被削弱，而核心技能在判断层的岗位（比如决定做不做手术的脑外科医生）反而被便宜的预测增强<a href="#ref3">[3]</a>。</p>
+      <p>执行在商品化，判断在升值。任务经济学三十年的老框架和 2025 年的工资单数据，指向同一个方向。</p>
+
+      <h2>那把判对错也交给 AI 不就行了？</h2>
+      <p>这是整个论证最容易被反驳的地方：如果 AI 执行便宜，那再叫一个 AI 来当裁判，判卷不也商品化了吗？让两个模型互相检查，或者干脆多叫几个模型投票。</p>
+      <p>一手证据在这里给出了相当冷酷的回答。</p>
+      <p><strong>第一，模型会集体犯同样的错。</strong>ICML 2025 的一篇论文测了三百多个模型后发现：在 HELM 榜单上，当两个模型都答错时，它们平均约 60% 的概率给出同一个错误答案——如果错误是独立的，这个数字应该是三分之一<a href="#ref4">[4]</a>。更麻烦的是趋势：越大越准的模型，错误相关性越高，哪怕它们来自不同架构、不同厂商<a href="#ref4">[4]</a>。另一篇独立论文（同样是 ICML 2025）从相似性度量出发得到同一结论：随着能力上升，不同模型的错误正在变得更像<a href="#ref5">[5]</a>。这意味着" 换个厂商交叉验证 "买不到错误独立性，而且模型越强，" 几个 AI 意见一致 "作为正确性信号越不值钱——恰好在我们最想依赖它的时候失效。</p>
+      <p><strong>第二，AI 裁判有结构性偏心。</strong>同一批研究发现，每个判官模型会系统性高估比自己弱的模型，并显著偏袒同厂商的模型<a href="#ref4">[4]</a>；判官的评分整体偏向" 和自己像 "的模型，这把此前的 self-preference（自我偏好）结论推广成了普遍现象<a href="#ref5">[5]</a>。AI 判官不是中立的阅卷老师，它是会给自家学生放水的那种。</p>
+      <p><strong>第三，生产环境里的真实漏判率触目惊心。</strong>2026 年 6 月一篇工业界论文剖析了一个真实上线的多轮点餐 agent：内置的 LLM 裁判在人工确认的系统性质量问题里，只抓到了不到四分之一——某个批次 9 类缺陷模式只发现了 2 类<a href="#ref6">[6]</a>。更极端的一批：运营中的自动判卷闸在 100 轮对话里报了零个缺陷，而人工复核在同一批数据里确认了 23 个缺陷、7 类横切模式<a href="#ref6">[6]</a>。作者的结论是一句值得贴在墙上的话：自动判卷是 "a regression floor, not a substitute for human review"——回归下限，不是人工复核的替代品<a href="#ref6">[6]</a>。（公平起见：这是单一系统的案例研究，那个零检出批次是评测流量而非自然流量，作者也承认部分是工程接线问题。但" 生产判卷远比想象漏 "这个方向，是作者拿自家系统开刀得出的。）</p>
+      <p><strong>第四，连" 这个裁判靠不靠谱 "本身都常常量错了。</strong>2026 年 6 月一项覆盖 21 个判官模型、约 54 万次判断的大规模评测发现：业界常用的一致率指标不校正随机一致，系统性高估判官能力——校正后（Cohen's kappa），21 个判官在 MT-Bench 上无一幸免地缩水 33 到 41 个百分点<a href="#ref7">[7]</a>。论文里最有画面感的发现叫 consistency-bias paradox：两个已经上了生产的判官，重测信度高于 0.95，位置偏差同时超过 0.10——翻译成人话，一个裁判可以极其稳定地、可复现地，一直偏着判<a href="#ref7">[7]</a>。而且判官的优劣排名不跨考场泛化：换一个基准，排名最多能漂 14 位（总共才 21 个判官）<a href="#ref7">[7]</a>。</p>
+      <p>把四条连起来：多模型一致不等于对，AI 裁判偏心，生产判卷大量漏判，连评估裁判的尺子都在膨胀。判对错这件事，目前不能默认外包给 AI。它必须被" 设计 "——考什么、盲区在哪、什么时候必须升级到人、怎么防止裁判被应试——这是一门手艺。Anthropic 那个 50 万美元起的岗位，买的就是这门手艺。</p>
+
+      <h2>最后一公里：后果没人能替你担</h2>
+      <p>就算有一天判卷技术问题全部解决，还剩一层：出了事算谁的。</p>
+      <p>这一层不是技术问题，是制度事实。美国联邦航空法规 14 CFR 91.3 至今写着，机长对航空器的运行" 直接负责并拥有最终决定权 "——数十年判例一贯把最终责任固定在人类飞行员身上，哪怕实际控制权早已大量交给自动驾驶系统。研究者 Madeleine Elish 对此有个精准的概括：控制被分布出去了，责任却没有跟着重新分配<a href="#ref8">[8]</a>。保释决策同理：Kleinberg 等人的著名模拟显示，算法风险预测可以在不提高监禁率的情况下把犯罪最多减少约四分之一（24.7%），但法官并没有被替代——因为权衡" 放错人 "与" 关错人 "的代价并拍板，被法律强制保留给了人<a href="#ref3">[3]</a>。</p>
+      <p>Elish 还提出了一个应该让所有 AI 从业者失眠的概念：moral crumple zone，道德缓冲区。回顾三里岛、法航 447、Uber 自动驾驶致死事故，她发现一个反复出现的模式：系统出了大事，责任被归到那个对系统行为只有有限控制权的人类操作员头上——就像汽车的溃缩区吸收物理冲击一样，人成了吸收道德与法律冲击的部件<a href="#ref8">[8]</a>。</p>
+      <p>这个概念对本文的论点是双刃剑，我把两面都摆出来。一面：它证明了" 后果承担 "这件事在现行制度下确实无法委托给机器——AI 闯祸，签字的还是人，这正是" 能负全责的人 "稀缺的制度根源。另一面是警告：被指定担责的人，未必被给予了匹配的控制权。所以" 为 AI 产出负全责 "不能是被动接锅，而必须是主动设计——你得自己定义目标、自己设计判卷、然后才谈得上心甘情愿地签字。三件事缺了前两件，第三件就不是 accountability，是 crumple zone。</p>
+
+      <h2>反方证据：这个论点的三条边界</h2>
+      <p>如果只讲上面的故事，这篇文章就成了带货文。以下是如实呈现的反方与未决项。</p>
+      <p><strong>其一，判断层不是人类的永久领地。</strong>还是 Agrawal 那篇论文：在边缘情况少的受控环境里——仓储机器人、矿区自动驾驶卡车、清洁机器人——只要能为每种预测结果预先指定动作，便宜的预测已经导致决策本身被大规模自动化了<a href="#ref3">[3]</a>。换句话说，" 评估层最值钱 "是有边界条件的：只有当收益函数没法被完全预先编码时，人类判断才保值。你的工作环境越接近封闭、可枚举，你的" 判断 "就越可能只是尚未写完的规则表。</p>
+      <p><strong>其二，人类并不是天生的好裁判。</strong>一篇同行评审的证据综述结论直白到刺眼：人——包括专家——普遍不擅长判断算法输出的质量，也不擅长决定何时推翻算法建议；automation bias（自动化偏见）让人在有算法建议时降低独立审查<a href="#ref9">[9]</a>。这条证据其实不推翻本文观点，但它无情修正了朴素版本：在流程里" 插一个人类审核员 "不等于有了验证层。判卷能力必须被刻意设计和训练，默认状态下的人类只是另一个会点" 同意 "的橡皮图章。</p>
+      <p><strong>其三，也是最诚实的一条：</strong>验证正在被模型内化的趋势，本次研究没有拿到够格的一手量化证据。RLVR（基于可验证奖励的强化学习）和 self-verification 方向进展很快，我们检索到的候选证据未能通过来源核验，所以这里不引任何数字。但方向上必须承认：如果模型学会了可靠地自我验证，判卷层的稀缺性会被侵蚀。同样未决的还有" eval 技能会不会像 prompt engineering 一样两三年内普及成标配 "——正反两边都没找到够硬的证据。这两条是本文论点最大的敞口，值得每半年重新核一次。</p>
+
+      <h2>结论：三合一的人</h2>
+      <p>把证据摊开，结论比口号版本更精确，也更苛刻。</p>
+      <p>执行确实在商品化——工资单数据和任务经济学都指向可编码、可核对的任务先被吃掉。判对错确实是当前最值钱的环节——因为 AI 裁判偏心、集体犯错、生产漏判，而前沿实验室已经在用真金白银给" 设计判卷 "定价。后果确实无法委托——法律把签字权钉在人身上，而且会把锅也一起钉上。</p>
+      <p>但反方证据把门槛抬高了：受控环境里判断也会被自动化，默认状态的人类审核只是橡皮图章，而模型的自我验证能力在逼近。所以真正稀缺的画像不是" 会用 AI 的人 "，甚至不是" AI 的人工审核员 "，而是三合一：能定义目标（知道收益函数里哪些部分编不进代码），能设计判卷（知道裁判的盲区和被应试的方式，知道什么时候必须升级到人），并且在控制权匹配的前提下愿意签字担责的人。</p>
+      <p>三件事里任何一件单拎出来，都在贬值的路上。长在同一个人身上，才是 AI 时代的稀缺资产。</p>
+
+      <p><em>作者注：过去两年我在自己的真实业务上运营一套以判卷层为主轴的 agent 系统，本文的判断有一半来自这些一手运营疤痕。机制与两次真实事故的复盘见：<a href="heldout-gate-cn.html">《给 AI 一张它没见过的考卷》</a>、<a href="cross-vendor-review-cn.html">《裁判也会出错，所以我请了" 别家的 AI "来挑刺》</a>，以及开源参考实现 <a href="https://github.com/vince-ni/verification-spine">verification-spine</a>。</em></p>
+
+      <p><em>写作纪律：本文所有外部主张均为改写后引用并附一手来源；逐字引用共三处，均已标注出处；拿不到一手来源的数字一律未引。</em></p>
+
+      <h2>引用</h2>
+      <ul>
+        <li id="ref1">[1] Anthropic, Research Engineer, Model Evaluations 招聘页（2026-08-06 在线核验）：<a href="https://job-boards.greenhouse.io/anthropic/jobs/5198255008">greenhouse.io/anthropic/jobs/5198255008</a></li>
+        <li id="ref2">[2] Brynjolfsson, Chandar &amp; Chen, "Canaries in the Coal Mine?" Stanford Digital Economy Lab working paper, 2025-11 版（未同行评审；16% 为控企业冲击后的相对值）：<a href="https://digitaleconomy.stanford.edu/app/uploads/2025/11/CanariesintheCoalMine_Nov25.pdf">digitaleconomy.stanford.edu</a></li>
+        <li id="ref3">[3] Agrawal, Gans &amp; Goldfarb, NBER Working Paper 25619（刊于 Journal of Economic Perspectives 33(2), 2019；框架为 pre-LLM）：<a href="https://www.nber.org/system/files/working_papers/w25619/w25619.pdf">nber.org/papers/w25619</a></li>
+        <li id="ref4">[4] Kim, Garg, Peng &amp; Garg, "Correlated Errors in Large Language Models", ICML 2025：<a href="https://arxiv.org/abs/2506.07962">arXiv:2506.07962</a></li>
+        <li id="ref5">[5] Goel et al., "Great Models Think Alike and this Undermines AI Oversight", ICML 2025：<a href="https://arxiv.org/abs/2502.04313">arXiv:2502.04313</a></li>
+        <li id="ref6">[6] "Catching One in Five: LLM-as-Judge Blind Spots in Production Multi-Turn Transaction Agents", arXiv preprint, 2026-06（单系统案例，未同行评审）：<a href="https://arxiv.org/abs/2606.10315">arXiv:2606.10315</a></li>
+        <li id="ref7">[7] Norman, Rivera &amp; Hughes, "Reliability without Validity", arXiv preprint, 2026-06（未同行评审）：<a href="https://arxiv.org/abs/2606.19544">arXiv:2606.19544</a></li>
+        <li id="ref8">[8] Elish, "Moral Crumple Zones: Cautionary Tales in Human-Robot Interaction", Engaging Science, Technology, and Society 5 (2019)：<a href="https://estsjournal.org/index.php/ests/article/view/260">estsjournal.org</a>；14 CFR 91.3 现行文本：<a href="https://www.ecfr.gov/current/title-14/chapter-I/subchapter-F/part-91/subpart-A/section-91.3">ecfr.gov</a></li>
+        <li id="ref9">[9] Green, "The Flaws of Policies Requiring Human Oversight of Government Algorithms", Computer Law &amp; Security Review 45 (2022)：<a href="https://www.sciencedirect.com/science/article/pii/S0267364922000292">sciencedirect.com</a></li>
+      </ul>
+    </div>
+
+    <footer class="article-footer">
+      <p>Vince (Shenjunyan) Ni · <a href="https://www.linkedin.com/in/shenjunyan-ni-b62a28126/">LinkedIn</a> · <a href="https://furizen.com">Furizen</a> · 系统架构：<a href="../zen.html">Zen Ω</a></p>
+    </footer>
+  </main>
+</body>
+</html>
