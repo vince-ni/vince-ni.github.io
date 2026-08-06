@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zen Ω — A Personal Agent System Built Around a Verification Spine · Vince Ni</title>
+  <meta name="description" content="The evaluation architecture of a production personal agent system: held-out gates, promotion governance, bi-temporal memory, fail-closed autonomy. Every number traceable to a primary log.">
+  <meta name="author" content="Vince Ni (Shenjunyan Ni)">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="article.css">
+</head>
+<body>
+  <main class="container">
+    <header class="article-header">
+      <a class="article-back" href="index.html">← Vince Ni</a>
+      <h1 class="article-title">Zen Ω — A Personal Agent System Built Around a Verification Spine</h1>
+      <p class="article-subtitle">For the past two years I have run my daily work — and <a href="https://furizen.com">Furizen</a>, the US direct-to-consumer pet brand I solo-founded — on a self-built agent system on Claude Code. This page documents its evaluation architecture and results. The implementation is private; the methodology is not.</p>
+      <p class="article-meta"><span>System documentation</span><span>·</span><span>Updated Aug 2026</span></p>
+    </header>
+
+    <div class="prose">
+      <h2>The premise</h2>
+      <p>Agent output compounds only as fast as you can trust your judge. Most agent systems scale generation and leave verification to vibes; then every gain is provisional and every regression is silent. So this system is organized around the opposite priority: <strong>the first question of every task is "how will we know it's right?"</strong> Model choice is just a performance parameter; trust lives in the judging assets — test suites, held-out evals, promotion gates, and human sign-off boundaries.</p>
+
+      <h2>The self-improvement ratchet</h2>
+      <p>The system's skills (prompt + scaffold bundles) improve through a reflective-evolution loop in the spirit of GEPA (Agrawal et al., 2025): candidates are mutated from execution feedback, then scored on a <strong>disjoint held-out set</strong> they never trained against, with a Pareto noise-floor gate on top. What I added is promotion governance:</p>
+      <ul>
+        <li><strong>A machine gate that can say no.</strong> Candidates that improve on the feedback objective but fail to beat the held-out baseline are discarded, not shipped.</li>
+        <li><strong>A human gate above the machine gate.</strong> Passing held-out earns "keep-advance" status only. A formal promotion additionally requires explicit human acknowledgment, recorded in an append-only log. The machine has never self-promoted — zero auto-promotions to date.</li>
+        <li><strong>Anti-gaming ACL.</strong> The eval assets are held-out in the organizational sense too: the executing agent is forbidden from editing them. A judge the optimizer can touch is not a judge.</li>
+      </ul>
+
+      <h2>Receipts (every number traces to a primary log)</h2>
+      <ul>
+        <li><strong>The gate caught a real over-fit.</strong> Furizen's SEO-writing skill's round-1 candidate passed held-out (0.318 → 0.727, train 0.349 → 0.821) and earned keep-advance; the round-2 candidate nudged the training objective up (+0.004, inside the noise floor) but regressed held-out by 0.045 — 2.7× the noise floor — and was <strong>discarded by the gate</strong> (verdict: discard-overfit). <a href="writing/heldout-gate.html">Full incident report →</a></li>
+        <li><strong>Generalization across subjects.</strong> Five held-out gate passes across three unrelated skill domains (structuring, verification, SEO), including a verification skill lifted 0.750 → 1.000 in two independent runs.</li>
+        <li><strong>One formal promotion, human-acknowledged.</strong> Held-out 0.8247 → 0.9336, promoted only after explicit human sign-off.</li>
+        <li><strong>The gate also refuses.</strong> A later candidate scored 0.9520 against a promoted baseline of 0.9563 — inside the noise floor — and the machine declined to promote. Restraint is a feature.</li>
+        <li><strong>234 tests</strong> on the kernel (as of Aug 2026).</li>
+      </ul>
+
+      <h2>Memory with an expiry date</h2>
+      <p>Agent memory here is plain Markdown with temporal governance, converging on the bi-temporal design Zep/Graphiti pioneered for knowledge graphs (Rasmussen et al., 2025):</p>
+      <ul>
+        <li>Superseded facts are <strong>invalidated, never deleted</strong> (<code>invalid_at</code> + <code>superseded_by</code>), so the system can answer "what was believed when" and never serves a stale fact as current.</li>
+        <li>Every substantive claim carries a <strong>three-tier provenance tag</strong> — extracted (verbatim from a source), inferred (model synthesis), or ambiguous (insufficient evidence) — and agents may never upgrade their own claims to verified status; only the human can.</li>
+        <li>Memories carry <strong>staleness domains</strong> (vendor facts rot in ~30 days; historical facts don't), swept weekly by a scheduled job that queues re-verification instead of trusting recall.</li>
+      </ul>
+
+      <h2>Autonomy that fails closed</h2>
+      <p>Unattended runs operate under layered constraints: OS-sandboxed egress, hard-denied send actions, and a versioned constitution the agents cannot edit (enforced by protected hooks). When an autonomous task hits a decision that belongs to the human, it doesn't guess — it writes a one-line <strong>pending-approval slip</strong> and stops. Publish authority never leaves the human.</p>
+
+      <h2>Cross-vendor adversarial review</h2>
+      <p>Builder and reviewer are models from different labs, and the trust is asymmetric: a reviewer's refutation is weighted far above its endorsement, because LLM judges share failure modes — agreement is not correctness. This pairing caught a real regression that self-review had passed — in the judge itself: a "fix" to a brand-canon lint script used Unicode NFKC normalization to defeat full-width evasion, and as a side effect folded ™ into TM, silently degrading the very rules the judge was meant to enforce (correct names false-flagged; a hard FAIL downgraded to WARN). The cross-vendor reviewer re-ran the patched judge against evasion and regression sets and caught it; the repair was redone with targeted character folding. When the judge regresses, only someone outside your model family is likely to notice. <a href="writing/cross-vendor-review.html">Full incident report →</a></p>
+
+      <h2>Where this sits relative to the field</h2>
+      <p>The components rhyme with the current frontier: three-tier/file-based memory (Letta's lineage), bi-temporal fact invalidation (Zep/Graphiti), reflective prompt evolution with held-out validation (GEPA, ICLR 2026). I built on those ideas rather than claiming them. What I'd argue is genuinely uncommon is the <strong>governance composition at production scale-of-one</strong>: executor-forbidden evals, human-anchored promotion, provenance-typed memory, and fail-closed autonomy, all running daily against real stakes — my own money, customers, and reputation — rather than a benchmark.</p>
+
+      <h2>What's deliberately not here</h2>
+      <p>The private implementation, the personal-life integration, and the business-specific strategy layers are omitted. If you want to go deep on the architecture, ask — that conversation is the point of this page.</p>
+    </div>
+
+    <footer class="article-footer">
+      <p>Vince (Shenjunyan) Ni · <a href="https://www.linkedin.com/in/shenjunyan-ni-b62a28126/">LinkedIn</a> · <a href="https://furizen.com">Furizen</a> · <a href="mailto:ni.growth@outlook.com">ni.growth@outlook.com</a></p>
+    </footer>
+  </main>
+</body>
+</html>

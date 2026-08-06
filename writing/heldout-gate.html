@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prompt Evolution Overfits: An Incident Report · Vince Ni</title>
+  <meta name="description" content="How a held-out gate stopped my prompt optimizer from shipping a regression that looked like progress — with the actual run log.">
+  <meta name="author" content="Vince Ni (Shenjunyan Ni)">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../article.css">
+</head>
+<body>
+  <main class="container">
+    <header class="article-header">
+      <a class="article-back" href="../index.html">← Vince Ni</a>
+      <h1 class="article-title">Prompt Evolution Overfits: An Incident Report</h1>
+      <p class="article-subtitle">How a held-out gate stopped my optimizer from shipping a regression that looked like progress.</p>
+      <p class="article-meta"><span>Aug 2026</span><a class="lang-switch" href="heldout-gate-cn.html">中文版 →</a></p>
+    </header>
+
+    <div class="prose">
+      <div class="article-tldr"><strong>TL;DR</strong> — On June 9, 2026, the prompt-evolution loop in my personal agent system produced a candidate that scored <em>higher</em> on its training objective and <em>worse</em> on a held-out set it had never seen. The gate discarded it automatically. This post walks through the actual run log, the mechanism that made the catch possible, and what I'd tell anyone optimizing prompts without a held-out split: you are almost certainly shipping over-fit, and you have no way to know.</div>
+
+      <h2>The incident</h2>
+      <p>My agent system improves its own skills through reflective prompt evolution, in the spirit of GEPA (Agrawal et al., 2025): execute, collect feedback, mutate the instruction, re-score. The subject here was an SEO-writing skill for <a href="https://furizen.com">Furizen</a>, the DTC pet brand I run — real copy, real customers, not a benchmark.</p>
+      <p>Three rounds from the run log, verbatim fitness values:</p>
+      <table>
+        <thead><tr><th>Round</th><th>Verdict</th><th>Train fitness</th><th>Held-out fitness</th></tr></thead>
+        <tbody>
+          <tr><td>0 (baseline)</td><td>—</td><td>0.349</td><td>0.318</td></tr>
+          <tr><td>1</td><td>keep-advance</td><td>0.821</td><td>0.727</td></tr>
+          <tr><td>2</td><td><strong>discard-overfit</strong></td><td>0.825</td><td><strong>0.682</strong></td></tr>
+        </tbody>
+      </table>
+      <p>Round 1 was a genuine improvement: the mutation embedded the brand canon and a structural checklist directly into the instruction, and both splits agreed — train +0.47, held-out +0.41. Advance.</p>
+      <p>Round 2 is the interesting one. Its edit summary read like exactly what a diligent engineer would do next: <em>"fix forbidden terms, size format, citation domain restrictions, Sources enforcement."</em> More rules, tighter constraints, every one of them individually defensible. Train fitness ticked up to 0.825.</p>
+      <p>And held-out fitness fell from 0.727 to 0.682.</p>
+      <p>The system's noise floor for this slot was ε = 0.017 (estimated from repeated sampling). Against that: the round-2 training "gain" was +0.004 — <strong>inside the noise</strong>. The held-out regression was −0.045 — <strong>2.7× the noise floor</strong>. The verdict logic reads exactly one way: this candidate learned the test, not the job. Status: <code>discard-overfit</code>. The candidate never shipped.</p>
+
+      <h2>Why round 2 fooled the training set</h2>
+      <p>The round-2 mutation piled instruction mass onto the specific failure cases in the feedback set — forbidden-term fixes, formatting minutiae, citation-domain rules. Each added constraint bought a fraction of a point on the cases that had prompted it, and collectively they made the instruction more brittle on anything else. That is the textbook over-fit signature, and it is invisible if your only scoreboard is the data you optimized against.</p>
+      <p>This is worth stating bluntly because prompt work has quietly regressed to pre-ML hygiene. Nobody with ML training would evaluate a model on its training set — yet that is precisely how most teams iterate on prompts: tweak, re-run the same examples, watch the score go up, ship. The score always goes up. That's what optimizing against a fixed set <em>does</em>. GEPA's authors handle this with disjoint feedback and validation sets; most production prompt pipelines I've seen handle it with optimism.</p>
+
+      <h2>The mechanism</h2>
+      <p>Four design decisions made this catch automatic rather than lucky:</p>
+      <p><strong>1. The splits are disjoint, and the optimizer only ever sees one.</strong> Mutations are driven by feedback-set failures; held-out cases never appear in the mutation context. A judge the optimizer can study is a training set with a title.</p>
+      <p><strong>2. Scores become decisions only through a noise floor.</strong> Fitness deltas smaller than ε are treated as silence, not signal. Without this, round 2's +0.004 train delta reads as "improvement"; with it, the delta is correctly worthless — and the −0.045 held-out drop is correctly damning.</p>
+      <p><strong>3. Verdicts, not scores.</strong> Each round resolves to a category — <code>keep-advance</code>, <code>keep-pareto</code>, <code>discard-overfit</code> — with the comparison logic fixed in code. The human reviews verdicts; the machine never gets to argue that 0.825 &gt; 0.821 means progress.</p>
+      <p><strong>4. Passing the gate still isn't shipping.</strong> Held-out survival earns advancement inside the loop. Formal promotion — the instruction actually taking over production — additionally requires explicit human acknowledgment, recorded in an append-only log. In this system's entire history there has been exactly one formal promotion (held-out 0.825 → 0.934, human-acked) and zero auto-promotions. The eval assets themselves sit behind an ACL the executing agent cannot write to: the optimizer does not own the judge.</p>
+
+      <h2>What happened after</h2>
+      <p>The thin spot in this story is honest to name: at the time of the incident, this slot's held-out split was a <strong>single rubric-scored case</strong> (the set was 3 train / 1 held-out). The mechanism worked, but one case is a tripwire, not a test suite. The set has since been expanded — to 8 train / 4 held-out in early July, and 13 / 7 as of this writing — and two subsequent runs under the larger set are what give me confidence the gate generalizes:</p>
+      <ul>
+        <li><strong>July 4:</strong> a candidate beat the expanded held-out baseline 0.825 → 0.934, and became the system's single formal, human-acknowledged promotion.</li>
+        <li><strong>July 5:</strong> the next candidate scored 0.952 on held-out against the promoted baseline's 0.956 — inside the noise floor, alongside a clear train-side regression (0.946 → 0.836) — and the machine <strong>declined to promote</strong>. (Each run re-scores its baseline from fresh samples, which is why the promoted instruction reads 0.956 here and 0.934 the day before: scores are measurements, not stored constants.) A gate that can only say yes is decoration.</li>
+      </ul>
+
+      <h2>Limitations</h2>
+      <p>This is an n-of-1 system run by its own author. Fitness here is rubric pass-rate on deterministic checks (brand canon, structure, evidence density, citation grounding), not human quality judgment — the rubric can itself be gamed, which is exactly why promotion keeps a human in the loop. Held-out sets this small demonstrate the mechanism, not statistical power; rotation and set-hardening are ongoing work. I'd expect the same architecture at team scale to need adversarial case generation and periodic held-out refresh to stay honest.</p>
+
+      <h2>Takeaways</h2>
+      <ol>
+        <li><strong>If your prompts improve every iteration, you are measuring the wrong thing.</strong> Optimizing against your evaluation set guarantees the number goes up. Hold cases out or you're flying blind.</li>
+        <li><strong>A noise floor turns scores into decisions.</strong> Estimate variance from repeated sampling and refuse to interpret deltas beneath it. Most "improvements" I've measured were noise.</li>
+        <li><strong>Emit verdicts, not dashboards.</strong> Fixed comparison logic (<code>discard-overfit</code> as a first-class outcome) removes the human temptation to rationalize a favorable score.</li>
+        <li><strong>Separate "passed the gate" from "shipped."</strong> Machine gates filter; humans promote. The append-only promotion log costs nothing and makes the whole history auditable.</li>
+        <li><strong>The optimizer must not own the judge.</strong> Whatever process mutates prompts should have no write access to what evaluates them. This is an org-chart principle as much as a technical one.</li>
+      </ol>
+
+      <h2>References</h2>
+      <ul>
+        <li>Agrawal et al., <em>GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning</em> (ICLR 2026), <a href="https://arxiv.org/abs/2507.19457">arXiv:2507.19457</a> — the disjoint feedback/Pareto-validation design this loop follows.</li>
+        <li>Khattab et al., <em>DSPy</em> — programmatic prompt optimization that popularized treating prompts as learned parameters (the regime where held-out discipline becomes non-optional).</li>
+        <li>Husain, H., <em>Your AI Product Needs Evals</em> — the practitioner case for error analysis and eval-first iteration.</li>
+      </ul>
+    </div>
+
+    <footer class="article-footer">
+      <p>Vince (Shenjunyan) Ni · <a href="https://www.linkedin.com/in/shenjunyan-ni-b62a28126/">LinkedIn</a> · <a href="https://furizen.com">Furizen</a> · more on the system architecture: <a href="../zen.html">Zen Ω</a></p>
+    </footer>
+  </main>
+</body>
+</html>

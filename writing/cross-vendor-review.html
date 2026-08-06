@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>When the Judge Regresses: A Cross-Vendor Review Catch · Vince Ni</title>
+  <meta name="description" content="A one-line Unicode fix silently degraded the judge itself. Self-review passed it; a reviewer from a different vendor, forced to execute it, did not.">
+  <meta name="author" content="Vince Ni (Shenjunyan Ni)">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../article.css">
+</head>
+<body>
+  <main class="container">
+    <header class="article-header">
+      <a class="article-back" href="../index.html">← Vince Ni</a>
+      <h1 class="article-title">When the Judge Regresses: A Cross-Vendor Review Catch</h1>
+      <p class="article-subtitle">Who reviews the reviewer? An incident report from the other side of the eval gate.</p>
+      <p class="article-meta"><span>Aug 2026</span><a class="lang-switch" href="cross-vendor-review-cn.html">中文版 →</a></p>
+    </header>
+
+    <div class="prose">
+      <div class="article-tldr"><strong>TL;DR</strong> — In mid-July 2026 I patched the lint script that judges my agent's output for brand-canon compliance. The patch passed my own review. A reviewer model from a different vendor — contractually required to <em>execute</em> the patched judge against evasion and regression suites, not just read it — caught that my one-line fix had silently degraded the judge below its pre-patch state. Three weeks later the pattern repeated at larger scale: same-vendor review of a batch of judging tools found zero must-fix issues; cross-vendor re-review found eight, all of which reproduced. The rule I now operate under: <strong>for judging assets, same-vendor review counts as unreviewed.</strong></div>
+
+      <h2>The incident</h2>
+      <p>My agent system's outputs are gated by deterministic judges — among them a canon-lint script that checks brand copy: trademark casing, deprecated product names, forbidden vocabulary. Hard failures block publication.</p>
+      <p>The lint had an evasion hole: full-width Unicode lookalikes. "ＦＵＲＩＺＥＮ" reads like "FURIZEN" to a human and matches nothing in a byte-comparing rule. My fix was the idiomatic one — normalize before checking:</p>
+      <pre><code>text = unicodedata.normalize("NFKC", text)</code></pre>
+      <p>One line, standard library, textbook. It also happens to be wrong.</p>
+      <p>NFKC performs <em>compatibility</em> folding, and compatibility folding does not stop at full-width letters. It folds <strong>™ (U+2122) into the two ASCII letters "TM"</strong> — along with ligatures, superscripts, and a long tail of symbols. Every rule keyed to the literal ™ character broke at once: correctly written product names started drawing false warnings, and — worse — the check that should hard-FAIL a deprecated name <strong>degraded to a soft WARN</strong>. The patched judge was more permissive than the unpatched one. A fix for one evasion had quietly opened a second, larger hole — in the judge itself.</p>
+
+      <h2>Why self-review missed it</h2>
+      <p>I reviewed my own patch and passed it. So would most people, and — this is the uncomfortable part — so did the model that wrote it, when asked to double-check.</p>
+      <p>The mechanism is author anchoring. When you verify your own change, you verify your <em>intent</em>: does it now catch full-width evasion? It does. Test written, test green, ship. The question you don't ask is the one that matters: <em>what else did this line change?</em> The author — human or model — is structurally the wrong entity to ask it, because the author's attention is organized around the goal, not the side effects. A same-family model reviewing the patch inherits the same organization of attention. Agreement between them measures shared perspective, not correctness.</p>
+
+      <h2>The catch</h2>
+      <p>The reviewer that caught it was a model from a different vendor, and the review contract was the operative part:</p>
+      <ol>
+        <li><strong>Execute, don't read.</strong> The reviewer must run the patched judge, not reason about it from the diff.</li>
+        <li><strong>Two suites, not one.</strong> An <em>evasion suite</em> (violations that must still be caught) and a <em>regression suite</em> (previously-correct inputs that must still pass). Authors always run the first. The second is where side effects live.</li>
+      </ol>
+      <p>The regression suite lit up immediately: canonical product names — with their ™ intact — were failing checks they had passed for months. I reproduced the failure byte-by-byte before accepting it (reviewers produce false positives too; more below), then replaced the blanket NFKC call with <strong>targeted folding</strong> — mapping only the full-width ASCII range (U+FF01–FF5E) and leaving symbols untouched — and re-ran the full matrix before shipping.</p>
+
+      <h2>It wasn't a one-off</h2>
+      <p>Three weeks later, August 1: a batch of new judging tools went through adversarial review by a same-vendor model. Verdict: zero must-fix findings. I sent the same batch to a cross-vendor reviewer with the same execute-don't-read contract. Verdict: <strong>eight must-fix findings, every one of which I reproduced by hand</strong> — including a mandatory-confirmation gate that an alternate output flag bypassed entirely, and a code-fence pattern that masked failing checks as green.</p>
+      <p>Zero versus eight, on the same code, same week. That spread is the empirical case for the rule I now keep in writing: judging assets — lints, metamorphic checks, oracles — do not count as reviewed until a model from a different vendor has executed them adversarially.</p>
+
+      <h2>Asymmetric trust</h2>
+      <p>Cross-vendor review comes with a trust rule that sounds paranoid and is merely accurate:</p>
+      <blockquote><p><strong>A refutation is evidence. An endorsement is not.</strong></p></blockquote>
+      <p>When the outside reviewer says "this is broken," that claim is checkable — you reproduce it and it either holds or it doesn't. When it says "looks good," you have learned almost nothing: models trained on similar data with similar methods share blind spots, and the research literature keeps finding that model agreement and correctness are different quantities. Consensus between two judges can mean both are right or both are blind, and it does not tell you which.</p>
+      <p>The symmetric corollary: reviewers get things wrong in the accusing direction too. Every refutation in both incidents above was accepted only after I reproduced it against real bytes. The pipeline is fixed: <strong>cross-vendor refutation → human reproduction → fix → full re-verification</strong> (both suites — the fix must catch what it should <em>and</em> not break what it shouldn't).</p>
+
+      <h2>What this costs, honestly</h2>
+      <p>A second vendor's review costs money and wall-clock time. I don't apply it to everything — only to assets where an undetected error compounds: the judges themselves, anything published externally, anything touching permissions or data. And it is not insurance: different vendors' models still share training-distribution overlap, so cross-vendor buys you <em>less-correlated</em> blind spots, not uncorrelated ones. The final backstop is unchanged — consequential judgments get reproduced by a human.</p>
+
+      <h2>Takeaways</h2>
+      <ol>
+        <li><strong>The judge is code too, and its regressions are the expensive ones.</strong> A broken worker fails a task; a broken judge silently corrupts every verdict after it.</li>
+        <li><strong>Verify side effects, not intent.</strong> After any fix, run the inputs that used to pass. The author will never think to; that's not a character flaw, it's what authorship does to attention.</li>
+        <li><strong>Same-family review measures agreement, not correctness.</strong> If the review matters, the reviewer should come from a different stable — and should be made to execute the code.</li>
+        <li><strong>Trust asymmetrically.</strong> Investigate refutations; discount endorsements. Then reproduce before you believe either.</li>
+        <li><strong>Blanket normalization is a loaded gun.</strong> NFKC folds symbols, ligatures, and superscripts along with the characters you meant. When rules depend on literal characters, fold <em>exactly</em> the range you intend and nothing else.</li>
+      </ol>
+
+      <h2>References</h2>
+      <ul>
+        <li>Unicode Standard Annex #15, <em>Unicode Normalization Forms</em> — the specification of NFKC's compatibility folding, side effects included.</li>
+        <li>Zheng et al., <em>Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena</em> (2023), <a href="https://arxiv.org/abs/2306.05685">arXiv:2306.05685</a> — systematic biases of model judges.</li>
+        <li>Companion post: <a href="heldout-gate.html">Prompt Evolution Overfits: An Incident Report</a> — the held-out gate on the other side of this same system.</li>
+      </ul>
+    </div>
+
+    <footer class="article-footer">
+      <p>Vince (Shenjunyan) Ni · <a href="https://www.linkedin.com/in/shenjunyan-ni-b62a28126/">LinkedIn</a> · <a href="https://furizen.com">Furizen</a> · system architecture: <a href="../zen.html">Zen Ω</a></p>
+    </footer>
+  </main>
+</body>
+</html>
