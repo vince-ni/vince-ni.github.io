@@ -40,6 +40,7 @@
       <h2>The incident</h2>
       <p>My agent system improves its own skills through reflective prompt evolution, in the spirit of GEPA (Agrawal et al., 2025): execute, collect feedback, mutate the instruction, re-score. The subject here was an SEO-writing skill for <a href="https://furizen.com">Furizen</a>, the DTC pet brand I run — real copy, real customers, not a benchmark.</p>
       <p>Three rounds from the run log, verbatim fitness values:</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Verbatim fitness values across three rounds">
       <table>
         <thead><tr><th>Round</th><th>Verdict</th><th>Train fitness</th><th>Held-out fitness</th></tr></thead>
         <tbody>
@@ -48,6 +49,7 @@
           <tr><td>2</td><td><strong>discard-overfit</strong></td><td>0.825</td><td><strong>0.682</strong></td></tr>
         </tbody>
       </table>
+      </div>
       <p>Round 1 was a genuine improvement: the mutation embedded the brand canon and a structural checklist directly into the instruction, and both splits agreed — train +0.47, held-out +0.41. Advance.</p>
       <p>Round 2 is the interesting one. Its edit summary read like exactly what a diligent engineer would do next: <em>"fix forbidden terms, size format, citation domain restrictions, Sources enforcement."</em> More rules, tighter constraints, every one of them individually defensible. Train fitness ticked up to 0.825.</p>
       <p>And held-out fitness fell from 0.727 to 0.682.</p>

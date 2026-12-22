@@ -43,65 +43,58 @@
     <!-- Writing -->
     <section class="section" id="writing">
       <h2 class="section__title">Writing</h2>
+      <div class="writing-list">
+        <article class="writing-item">
+          <h3 class="writing-item__title"><a href="writing/targeted-mutation-review.html">When the Reviewer Fails on a Passing Mutation Test</a></h3>
+          <p class="work__meta"><span>Nov 2026</span><span>·</span><span>Experiment report</span><span class="tag tag--run">finished</span><span>confidence: likely</span><span>·</span><span>verified 2026-12-22</span></p>
+          <p class="work__body">A controlled targeted-mutation experiment across two codebases and two model reviewers: even when a judge understood in prose that a test caught the mutant, a defect-only schema pushed it to file the expected mutant failure as a blocking Medium bug.</p>
+        </article>
 
-      <article class="work">
-        <h3 class="work__title"><a href="writing/targeted-mutation-review.html">When the Reviewer Fails on a Passing Mutation Test</a></h3>
-        <p class="work__meta">Nov 2026 · Experiment report · <span class="tag tag--run">finished</span> · confidence: likely · verified 2026-12-22</p>
-        <p class="work__body">A controlled targeted-mutation experiment across two codebases and two model reviewers: even when a judge understood in prose that a test caught the mutant, a defect-only schema pushed it to file the expected mutant failure as a blocking Medium bug.</p>
-      </article>
+        <article class="writing-item">
+          <h3 class="writing-item__title"><a href="writing/cross-vendor-review.html">When the Judge Regresses: A Cross-Vendor Review Catch</a></h3>
+          <p class="work__meta"><span>Aug 2026</span><span>·</span><span>Incident report</span><span class="tag tag--run">finished</span><span>confidence: likely</span><span>·</span><span>verified 2026-09-25</span></p>
+          <p class="work__body">A one-line Unicode "fix" silently degraded the judge itself. Self-review passed it; a reviewer from a different vendor, required to execute it against a regression suite, did not.</p>
+        </article>
 
-      <article class="work">
-        <h3 class="work__title"><a href="writing/task-run-execution.html">When the Agent Stops, the Work Should Not Disappear</a></h3>
-        <p class="work__meta">Sep 2026 · Design note · <span class="tag tag--design">in progress</span> · confidence: possible · verified 2026-09-25</p>
-        <p class="work__body">Why a long-running agent system needs three objects, Task, Run and Execution, instead of one session; what the design does not yet prove.</p>
-      </article>
+        <article class="writing-item">
+          <h3 class="writing-item__title"><a href="writing/heldout-gate.html">Prompt Evolution Overfits: An Incident Report</a></h3>
+          <p class="work__meta"><span>Aug 2026</span><span>·</span><span>Incident report</span><span class="tag tag--run">finished</span><span>confidence: likely</span><span>·</span><span>verified 2026-12-22</span></p>
+          <p class="work__body">How a held-out gate stopped my optimizer from shipping a regression that looked like progress, walked through with the actual run log and what the public fixtures do and do not prove.</p>
+        </article>
 
-      <article class="work">
-        <h3 class="work__title"><a href="writing/cross-vendor-review.html">When the Judge Regresses: A Cross-Vendor Review Catch</a></h3>
-        <p class="work__meta">Aug 2026 · Incident report · <span class="tag tag--run">finished</span> · confidence: likely · verified 2026-09-25</p>
-        <p class="work__body">A one-line Unicode "fix" silently degraded the judge itself. Self-review passed it; a reviewer from a different vendor, required to execute it against a regression suite, did not.</p>
-      </article>
-
-      <article class="work">
-        <h3 class="work__title"><a href="writing/heldout-gate.html">Prompt Evolution Overfits: An Incident Report</a></h3>
-        <p class="work__meta">Aug 2026 · Incident report · <span class="tag tag--run">finished</span> · confidence: likely · verified 2026-12-22</p>
-        <p class="work__body">How a held-out gate stopped my optimizer from shipping a regression that looked like progress, walked through with the actual run log and what the public fixtures do and do not prove.</p>
-      </article>
+        <article class="writing-item">
+          <h3 class="writing-item__title"><a href="writing/task-run-execution.html">When the Agent Stops, the Work Should Not Disappear</a></h3>
+          <p class="work__meta"><span>Sep 2026</span><span>·</span><span>Design note</span><span class="tag tag--design">candidate</span><span>confidence: possible</span><span>·</span><span>verified 2026-09-25</span></p>
+          <p class="work__body">Why a long-running agent system needs three objects, Task, Run and Execution, instead of one session; what the design does not yet prove.</p>
+        </article>
+      </div>
     </section>
 
     <!-- Projects -->
     <section class="section" id="projects">
       <h2 class="section__title">Projects</h2>
 
-      <article class="work" id="zen">
-        <h3 class="work__title"><a href="zen.html">Zen — the judging layer</a></h3>
-        <p class="work__meta">Personal agent system · daily use since 2024 · <span class="tag tag--run">running</span> · <span class="tag tag--design">vNext candidate</span></p>
-        <p class="work__body"><strong>The problem.</strong> A self-improving agent will learn to win whatever score it can see. Every prompt or skill change looked like progress on the data it was optimized against, and I had no way to tell improvement from over-fit.</p>
-        <p class="work__body"><strong>What I decided.</strong> The first question of every task is "how will we know it's right?" Candidates are scored on a held-out set the optimizer never sees, deltas inside a measured noise floor count as silence, and passing the gate still does not ship: promotion requires a human acknowledgment in an append-only log.</p>
-        <p class="work__body"><strong>What happened.</strong> The gate discarded one candidate that improved on training data and regressed on held-out, declined one within-noise candidate, and has recorded exactly one human-acknowledged promotion. A reviewer from a different model vendor caught a regression in the judge itself that my own review had passed. Details, dates and limits on the <a href="zen.html">project page</a>.</p>
+      <article class="work" id="proofpecker">
+        <h3 class="work__title"><a href="https://github.com/vince-ni/proofpecker">Proofpecker</a></h3>
+        <p class="work__meta"><span>Open source</span><span>·</span><span>MIT</span><span>·</span><span>v0.1.0, Nov 2026</span><span class="tag tag--code">public code</span></p>
+        <p class="work__body">Claim-based multi-model review toolkit asking one question: <em>if the code were wrong, would this test still pass?</em> Splits design, implementation and evidence into isolated reviewer contexts across providers (Codex, Claude Code, Gemini CLI, Ollama and major APIs), with an offline zero-API-key demo and per-finding follow-up receipts. Validation run: <a href="writing/targeted-mutation-review.html">targeted mutation experiment</a>.</p>
       </article>
 
       <article class="work" id="verification-spine">
         <h3 class="work__title"><a href="https://github.com/vince-ni/verification-spine">verification-spine</a></h3>
-        <p class="work__meta">Open source · MIT · 40 tests · v0.2.1, Dec 2026 · <span class="tag tag--code">public code</span></p>
+        <p class="work__meta"><span>Open source</span><span>·</span><span>MIT</span><span>·</span><span>40 tests</span><span>·</span><span>v0.2.1, Dec 2026</span><span class="tag tag--code">public code</span></p>
         <p class="work__body">The verdict logic extracted from Zen: two fitness numbers become an auditable verdict through a noise floor, and promotion is coupled to that verdict plus an explicit acknowledgment. The fixtures let anyone recompute the recorded verdicts; they do not prove the private events, and the repository says so.</p>
-      </article>
-
-      <article class="work" id="proofpecker">
-        <h3 class="work__title"><a href="https://github.com/vince-ni/proofpecker">Proofpecker</a></h3>
-        <p class="work__meta">Open source · MIT · v0.1.0, Nov 2026 · <span class="tag tag--code">public code</span></p>
-        <p class="work__body">Claim-based multi-model review toolkit asking one question: <em>if the code were wrong, would this test still pass?</em> Splits design, implementation and evidence into isolated reviewer contexts across providers (Codex, Claude Code, Gemini CLI, Ollama and major APIs), with an offline zero-API-key demo and per-finding follow-up receipts. Validation run: <a href="writing/targeted-mutation-review.html">targeted mutation experiment</a>.</p>
       </article>
 
       <article class="work" id="pixelpal">
         <h3 class="work__title"><a href="https://github.com/vince-ni/PixelPal">PixelPal</a></h3>
-        <p class="work__meta">Open source · MIT · macOS Swift · 94 tests &amp; public CI · <span class="tag tag--code">public code</span></p>
+        <p class="work__meta"><span>Open source</span><span>·</span><span>MIT</span><span>·</span><span>macOS Swift</span><span>·</span><span>94 tests &amp; public CI</span><span class="tag tag--code">public code</span></p>
         <p class="work__body">Observational, non-intrusive macOS AI companion that watches local coding-agent terminal sessions over a strict zero-content privacy boundary (exit codes and timings only — never code, files, or prompts), triggering lightweight feedback and 20/52/90-minute break cues from work-state thresholds.</p>
       </article>
 
       <article class="work" id="product-work">
         <h3 class="work__title">Product work before Zen</h3>
-        <p class="work__meta">Good Kids Education + Haimo Data Technology · 2017–2025 · <span class="tag tag--code">product record</span></p>
+        <p class="work__meta"><span>Good Kids Education + Haimo Data Technology</span><span>·</span><span>2017–2025</span><span class="tag tag--code">product record</span></p>
         <p class="work__body"><strong>AI customer service</strong> at Good Kids Education (co-founder &amp; PM, $100K ACV). Chose RAG over fine-tuning because the knowledge base changed weekly and compliance risk was real; designed three-tier confidence routing with a hard human override on sensitive topics. In production: <strong>78% autonomous resolution, 95% CSAT (+15 pts above target), 62% lower per-query inference cost</strong> via token audits, helping lift mentor capacity from <strong>1:2 to 1:10</strong>.</p>
         <p class="work__body"><strong>Modular unbundling &amp; 6-role workflow workbench</strong> at Good Kids. Surfaced the payer-vs-user gap (parents pay, students use) through 100+ stakeholder interviews, unbundled the single package into four modular tiers (lifting renewal from <strong>~50% to 80%+</strong>), and shipped a parent-communication dashboard in one quarter with 0.5 engineer that evolved into a 6-role workflow workbench.</p>
         <p class="work__body"><strong>Recommendation system</strong> at Haimo Data Technology (technical PM). Dual-channel recall to personalized push, <strong>platform transaction volume +40%</strong>; distilled a sprawling metric set into 5 owned north-star metrics, each paired with a next action.</p>
@@ -109,9 +102,17 @@
 
       <article class="work" id="furizen">
         <h3 class="work__title">Furizen</h3>
-        <p class="work__meta">US DTC dog bed brand · founder &amp; product lead · 2024–present · <span class="tag tag--code">product record</span></p>
+        <p class="work__meta"><span>US DTC dog bed brand</span><span>·</span><span>founder &amp; product lead</span><span>·</span><span>2024–present</span><span class="tag tag--code">product record</span></p>
         <p class="work__body"><strong>Live:</strong> US Shopify storefront, proprietary air-fiber core (10-year warranty), SEO/GEO organic acquisition, professional breeder referral channel, and agent-automated daily operations (store sync, competitor monitoring, content compliance, and ad stop-loss audits).</p>
         <p class="work__body">PM judgment under real constraints: a <strong>100-Night Sleep Trial</strong> with three-layer risk control (mandatory 30-day adjustment, donate-to-shelter refund, one claim per address), designed around the high-CAC, high-return failure mode that kills DTC mattress brands. An AI-assisted pricing framework with a pre-defined Day-30 rollback checkpoint; its output is treated as a distribution, not a forecast.</p>
+      </article>
+
+      <article class="work work--archived" id="zen">
+        <h3 class="work__title"><a href="zen.html">Zen — the judging layer</a></h3>
+        <p class="work__meta"><span>Personal agent system</span><span>·</span><span>originating system</span><span class="tag tag--archived">2024–Sep 2026 snapshot</span><span class="tag tag--code">slices extracted</span></p>
+        <p class="work__body"><strong>The problem.</strong> A self-improving agent will learn to win whatever score it can see. Every prompt or skill change looked like progress on the data it was optimized against, and I had no way to tell improvement from over-fit.</p>
+        <p class="work__body"><strong>What I decided.</strong> The first question of every task is "how will we know it's right?" Candidates are scored on a held-out set the optimizer never sees, deltas inside a measured noise floor count as silence, and passing the gate still does not ship: promotion requires a human acknowledgment in an append-only log.</p>
+        <p class="work__body"><strong>What happened.</strong> The gate discarded one candidate that improved on training data and regressed on held-out, declined one within-noise candidate, and has recorded exactly one human-acknowledged promotion. As frontier models improved through late 2026, the heavier harness scaffolding aged out; the two durable verification slices live on as <a href="https://github.com/vince-ni/verification-spine">verification-spine</a> and <a href="https://github.com/vince-ni/proofpecker">Proofpecker</a>. Full historical baseline on the <a href="zen.html">project page</a>.</p>
       </article>
     </section>
 
@@ -130,10 +131,10 @@
       <h2 class="section__title">Contact</h2>
       <p class="prose">Based in Shanghai (15 years in the US, US work authorization). Exploring AI PM roles in <strong>agent reliability &amp; evals</strong>, <strong>agent infrastructure / harness</strong>, and <strong>global AI commercialization</strong>. If you are building tools that make AI more reliable for real users, I'd like to talk.</p>
       <ul class="contact">
-        <li>✉&#xfe0f;  <a href="mailto:ni.growth@outlook.com">ni.growth@outlook.com</a></li>
-        <li>💼  <a href="https://www.linkedin.com/in/shenjunyan-ni-b62a28126/">linkedin.com/in/shenjunyan-ni</a></li>
-        <li>🐙  <a href="https://github.com/vince-ni">github.com/vince-ni</a></li>
-        <li>📄  <a href="cv.html">CV (print to PDF)</a></li>
+        <li><span class="contact__label">Email</span><a href="mailto:ni.growth@outlook.com">ni.growth@outlook.com</a></li>
+        <li><span class="contact__label">LinkedIn</span><a href="https://www.linkedin.com/in/shenjunyan-ni-b62a28126/">linkedin.com/in/shenjunyan-ni</a></li>
+        <li><span class="contact__label">GitHub</span><a href="https://github.com/vince-ni">github.com/vince-ni</a></li>
+        <li><span class="contact__label">CV</span><a href="cv.html">CV (print to PDF)</a></li>
       </ul>
     </section>
 

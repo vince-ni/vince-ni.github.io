@@ -160,6 +160,7 @@
 .tag--code { border-color: var(--text-muted); }
 .tag--design { border-style: dashed; }
 .tag--gap { color: var(--text-muted); border-style: dotted; }
+.tag--archived { color: var(--text-subtle); border-color: var(--border-strong); border-style: dashed; }
 
 .table-wrap:focus-visible {
   outline: 2px solid var(--accent);
@@ -231,9 +232,11 @@
 }
 
 .prose td {
-  padding: 0.625rem 0.75rem;
+  padding: 0.75rem 0.75rem;
   border-bottom: 1px solid var(--border);
   color: var(--text);
+  vertical-align: top;
+  line-height: 1.6;
 }
 
 .prose code {

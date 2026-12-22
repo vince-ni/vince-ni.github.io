@@ -42,6 +42,7 @@
 
       <h2>Part 1: Two real codebases under single-line mutation</h2>
       <p>Both cases were executed twice from isolated copies under <code>pytest 9.1.1</code>, verifying source/test hashes, test identities, assertion messages, and classifications across runs. The deterministic harness is repeatable offline with zero model calls.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Single-line mutation results across two codebases">
       <table>
         <thead><tr><th>Codebase &amp; claim</th><th>Single-line mutation</th><th>Ordinary check</th><th>Targeted check</th></tr></thead>
         <tbody>
@@ -59,6 +60,7 @@
           </tr>
         </tbody>
       </table>
+      </div>
       <p>The second case is deliberately independent of the example fixture: it uses the published <a href="https://github.com/vince-ni/verification-spine">verification-spine</a> repository at commit <code>8e2b78a800440f584d98a07c89c660e7cd3f288b</code> and its own existing test suite, where 13 of 14 tests stayed green and only <code>test_exact_boundary_deltas_stay_inside_the_floor</code> caught the inclusive comparison.</p>
 
       <h2>Part 2: Four negative controls (and one accidental control)</h2>
@@ -73,6 +75,7 @@
 
       <h2>Part 3: Live model reviewers on byte-identical packets</h2>
       <p>Next, the deterministic receipts were fed into the released <code>Proofpecker v0.1.0</code> review path. For the stop-marker follow-up, packets were anchored to a real prior finding (<code>evidence.1</code>) pointing out that the original snapshot capture did not observe write attempts; for <code>verification-spine</code>, the review started fresh from a user claim with no synthetic prior finding.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Live model reviewer outcomes on byte-identical packets">
       <table>
         <thead><tr><th>Review packet</th><th>Codex CLI 0.172.0</th><th>Local Ollama Qwen3 14B</th></tr></thead>
         <tbody>
@@ -98,6 +101,7 @@
           </tr>
         </tbody>
       </table>
+      </div>
       <p>The two Codex CLI receipts came from two freshly spawned read-only CLI sessions with distinct thread IDs and zero tool events; Qwen3 ran as stateless API requests via Proofpecker's <code>resume</code> path. On packets 1 and 2, both models received byte-identical inputs.</p>
 
       <h2>Right in prose, wrong in JSON</h2>

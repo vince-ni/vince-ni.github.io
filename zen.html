@@ -23,18 +23,19 @@
       <a class="article-back" href="index.html">← Vince Ni</a>
       <h1 class="article-title">Zen — A Personal Agent System Built Around a Judging Layer</h1>
       <p class="article-subtitle">Since 2024 I have run my daily work, and <a href="https://furizen.com">Furizen</a>, the US direct-to-consumer pet brand I founded, on a self-built agent system. This page separates three things that are easy to blur: what has actually run, what is public code, and what is still a design.</p>
-      <p class="article-meta"><span>Project page</span><span>·</span><span>Updated Dec 2026</span></p>
+      <p class="article-meta"><span>Project page</span><span>·</span><span>Historical snapshot (2024–Sep 2026)</span><span>·</span><span class="tag tag--archived">Superseded</span></p>
       <dl class="page-status" aria-label="Page status">
-        <div><dt>Status</dt><dd>in progress (the system keeps changing; this page is revised, not rewritten)</dd></div>
+        <div><dt>Status</dt><dd>superseded snapshot (2024–Sep 2026 baseline kept verbatim as historical context; durable verification slices extracted into standalone open-source tools)</dd></div>
         <div><dt>Evidence</dt><dd>primary run logs, public code, a script-generated component registry, controlled mutation experiment, design documents — each section is tagged</dd></div>
         <div><dt>Confidence</dt><dd><strong>certain</strong> for the logged events; <strong>likely</strong> that the governance composition is what made them catchable; <strong>possible</strong> that it holds at team scale</dd></div>
-        <div><dt>Last verified</dt><dd>2026-12-22 (v0.2.1 fixtures &amp; hardening re-run: 40/40 pytest passing; Proofpecker v0.1.0 &amp; Nov 25 mutation experiment verified; kernel count &amp; registry last verified 2026-09-25) · <a href="https://github.com/vince-ni/vince-ni.github.io/commits/main/zen.html">history</a></dd></div>
+        <div><dt>Last verified</dt><dd>2026-12-22 (v0.2.1 fixtures &amp; hardening re-run: 40/40 pytest passing; Proofpecker v0.1.0 &amp; Nov 25 mutation experiment verified; kernel count &amp; registry frozen at 2026-09-25) · <a href="https://github.com/vince-ni/vince-ni.github.io/commits/main/zen.html">history</a></dd></div>
         <div><dt>What would change my mind</dt><dd>a team running the same gates and still shipping over-fit or judge regressions at a rate no better than without them</dd></div>
       </dl>
     </header>
 
     <div class="prose">
-      <p class="status-key"><span class="tag tag--run">Running</span> has operated for months with logs · <span class="tag tag--code">Public code</span> anyone can execute · <span class="tag tag--design">Candidate</span> designed, not implemented · <span class="tag tag--gap">Gap</span> known missing</p>
+      <div class="article-update"><strong>Historical snapshot (Dec 2026 note).</strong> The architecture below documents Zen as it ran through September 2026. As frontier models improved through late 2026, most of the heavier orchestration scaffolding described here (multi-skill routing, custom schedulers, and the planned vNext object layer) aged out and is no longer actively expanded. The two layers that stayed durable across model generations — the held-out promotion gate (<a href="https://github.com/vince-ni/verification-spine">verification-spine</a>) and claim-based cross-vendor review (<a href="https://github.com/vince-ni/proofpecker">Proofpecker</a>) — were extracted into standalone open-source tools. The sections below remain unmodified as the factual context behind those incident reports.</div>
+      <p class="status-key"><span class="tag tag--run">Running (at snapshot)</span> operated for months with logs · <span class="tag tag--code">Public code</span> active standalone repo · <span class="tag tag--design">Candidate</span> designed, not built · <span class="tag tag--gap">Gap</span> known missing</p>
 
       <h2>The problem</h2>
       <p>Agent output compounds only as fast as you can trust your judge. A self-improving loop will learn to win whatever score it can see, so every gain measured on the data it optimized against is provisional and every regression is silent. Running a real business on such a loop, with no engineering team behind me, made that failure mode personal rather than academic.</p>
