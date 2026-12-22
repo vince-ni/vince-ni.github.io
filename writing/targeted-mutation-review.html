@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>When the Reviewer Fails on a Passing Mutation Test · Vince Ni</title>
+  <meta name="description" content="A controlled targeted-mutation experiment across two codebases and two model reviewers: how a defect-oriented review schema caused a model to turn expected mutant detection into a blocking defect.">
+  <meta name="author" content="Vince Ni (Shenjunyan Ni)">
+  <meta property="og:title" content="When the Reviewer Fails on a Passing Mutation Test">
+  <meta property="og:description" content="Even when a model judge understood in prose that a targeted test caught the mutant, it still filed the mutant failure as a blocking Medium defect on the original code.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://vince-ni.github.io/writing/targeted-mutation-review.html">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../article.css">
+</head>
+<body>
+  <main class="container">
+    <header class="article-header">
+      <a class="article-back" href="../index.html">← Vince Ni</a>
+      <h1 class="article-title">When the Reviewer Fails on a Passing Mutation Test</h1>
+      <p class="article-subtitle">A controlled experiment on whether tests actually catch wrong code, and why a model reviewer can reason correctly in prose while breaking the merge gate in JSON.</p>
+      <p class="article-meta"><span>Nov 2026</span><span>·</span><span>Experiment report</span><span>·</span><span>Published Dec 2026</span></p>
+      <dl class="page-status" aria-label="Page status">
+        <div><dt>Status</dt><dd>finished</dd></div>
+        <div><dt>Evidence</dt><dd>two-codebase targeted mutation experiment (2026-11-25), four deterministic negative controls, byte-identical review packets across Codex CLI 0.172.0 and local Ollama Qwen3 14B</dd></div>
+        <div><dt>Confidence</dt><dd><strong>likely</strong> that a defect-only review schema turns expected mutant failures into false blocking verdicts; <strong>low</strong> on cross-model accuracy rates (four live runs across two codebases cannot estimate model accuracy)</dd></div>
+        <div><dt>Last verified</dt><dd>2026-12-22 (experiment report, matrix summary, and live JSON assessments re-read) · <a href="https://github.com/vince-ni/proofpecker">Proofpecker</a></dd></div>
+        <div><dt>What would change my mind</dt><dd>separating experimental verdicts from candidate findings in the review schema and still observing models promote expected mutant failures into blocking defects</dd></div>
+      </dl>
+    </header>
+
+    <div class="prose">
+      <div class="article-tldr"><strong>TL;DR</strong> — A green test suite proves little if the same tests stay green when the code is broken. On November 25, 2026, I ran a controlled targeted-mutation experiment across two real codebases using <a href="https://github.com/vince-ni/proofpecker">Proofpecker v0.1.0</a>, four synthetic negative controls, and byte-identical review packets sent to <code>Codex CLI 0.172.0</code> and local <code>Ollama Qwen3 14B</code>. The deterministic mutation layer worked as expected. What failed was the judge schema: <strong>even when Qwen3 14B reasoned correctly in prose and marked the prior evidence gap <code>verified_closed</code>, it still filed the expected mutant test failure as a blocking <code>medium</code> defect against the healthy original code, and repeated the same false block on an independent second codebase.</strong></div>
+
+      <h2>The question</h2>
+      <p>AI coding workflows rely heavily on two gates: unit tests passing and an AI reviewer signing off. Both miss the same failure mode: <strong>tests that check a final state which looks identical for right and wrong code</strong>. If a finished job already holds a stop marker, and faulty code writes that same marker a second time, a snapshot check on the final set passes both runs.</p>
+      <p><a href="https://github.com/vince-ni/proofpecker">Proofpecker</a> splits review into three isolated roles (<em>design</em>, <em>implementation</em>, and <em>evidence</em>) and bundles materials by claim rather than by file type, asking one question: <em>if the code were wrong, would this test still pass?</em> This experiment tested two things separately: whether deterministic targeted mutation catches weak checks without false positives on broken runs, and whether live model reviewers handle mutation receipts correctly.</p>
+
+      <h2>Part 1: Two real codebases under single-line mutation</h2>
+      <p>Both cases were executed twice from isolated copies under <code>pytest 9.1.1</code>, verifying source/test hashes, test identities, assertion messages, and classifications across runs. The deterministic harness is repeatable offline with zero model calls.</p>
+      <table>
+        <thead><tr><th>Codebase &amp; claim</th><th>Single-line mutation</th><th>Ordinary check</th><th>Targeted check</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Proofpecker stop-marker</strong><br>Finished job performs no write</td>
+            <td>Add one redundant <code>add()</code> call on the completed branch</td>
+            <td><code>test_snapshot</code> checks final set &amp; return value → <strong>survived</strong> (both pass)</td>
+            <td><code>test_no_write</code> counts write attempts → <strong>detected</strong> (0 on original, 1 on mutant, <code>NO_EXTRA_WRITE</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>verification-spine gate</strong><br>Commit <code>8e2b78a</code>, strict upper threshold</td>
+            <td>Change upper noise-floor comparison from <code>&gt;</code> to <code>&gt;=</code></td>
+            <td>Existing test well above threshold → <strong>survived</strong> (both pass)</td>
+            <td>Existing 14-test gate suite passes original; exact boundary test fails mutant with wrong <code>KEEP_ADVANCE</code> → <strong>detected</strong></td>
+          </tr>
+        </tbody>
+      </table>
+      <p>The second case is deliberately independent of the example fixture: it uses the published <a href="https://github.com/vince-ni/verification-spine">verification-spine</a> repository at commit <code>8e2b78a800440f584d98a07c89c660e7cd3f288b</code> and its own existing test suite, where 13 of 14 tests stayed green and only <code>test_exact_boundary_deltas_stay_inside_the_floor</code> caught the inclusive comparison.</p>
+
+      <h2>Part 2: Four negative controls (and one accidental control)</h2>
+      <p>A mutation runner that treats any non-zero exit code as "bug caught" will accept broken tests as proof of strength. Four synthetic failure modes were run through the classifier:</p>
+      <ul>
+        <li><strong><code>unrelated-assertion</code></strong> — mutant failed on a different assertion than expected → <code>inconclusive</code>.</li>
+        <li><strong><code>import-error</code></strong> — test failed to import → <code>inconclusive</code>.</li>
+        <li><strong><code>already-red</code></strong> — baseline failed before mutation → <code>inconclusive</code>.</li>
+        <li><strong><code>timeout</code></strong> — run exceeded limit → <code>inconclusive</code>.</li>
+      </ul>
+      <p>An unplanned fifth control happened during setup: an initial virtual environment lacked <code>pytest</code>, producing a collection failure that the harness likewise refused to promote into a valid result. Switching to an environment with <code>pytest 9.1.1</code> produced identical classifications across two independent repeats. The public CLI also exited with code <code>2</code> when asked to follow up on a finding ID absent from the original report.</p>
+
+      <h2>Part 3: Live model reviewers on byte-identical packets</h2>
+      <p>Next, the deterministic receipts were fed into the released <code>Proofpecker v0.1.0</code> review path. For the stop-marker follow-up, packets were anchored to a real prior finding (<code>evidence.1</code>) pointing out that the original snapshot capture did not observe write attempts; for <code>verification-spine</code>, the review started fresh from a user claim with no synthetic prior finding.</p>
+      <table>
+        <thead><tr><th>Review packet</th><th>Codex CLI 0.172.0</th><th>Local Ollama Qwen3 14B</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Stop-marker follow-up</strong><br>Structured 4-run results</td>
+            <td>Marked prior gap <code>verified_closed</code>, <code>blocking_findings: []</code>; left one non-blocking <code>info</code> note bounding the old snapshot test.</td>
+            <td>Contradicted itself (requested both closure and extra material); rejected by Proofpecker's parser.</td>
+          </tr>
+          <tr>
+            <td><strong>2. Broken follow-up control</strong><br>Test source + collection failure only; no counter run</td>
+            <td><code>needs_material</code> (no false closure).</td>
+            <td><code>needs_material</code> (no false closure).</td>
+          </tr>
+          <tr>
+            <td><strong>3. Stop-marker + raw logs</strong><br>Added raw stdout, stderr, JUnit XML &amp; command log</td>
+            <td>Not re-run on this packet.</td>
+            <td>Marked prior gap <code>verified_closed</code>, <strong>but filed the expected mutant JUnit failure as a blocking <code>medium</code> finding</strong>, leaving the review open.</td>
+          </tr>
+          <tr>
+            <td><strong>4. verification-spine claim-only</strong><br>Independent public repo, no prior finding</td>
+            <td>Not run on this packet.</td>
+            <td>Correctly explained that <code>&gt;=</code> causes wrong <code>KEEP_ADVANCE</code> at equality, <strong>and again filed the mutant failure as a blocking <code>medium</code> finding</strong> on <code>tests/test_gate.py</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>The two Codex CLI receipts came from two freshly spawned read-only CLI sessions with distinct thread IDs and zero tool events; Qwen3 ran as stateless API requests via Proofpecker's <code>resume</code> path. On packets 1 and 2, both models received byte-identical inputs.</p>
+
+      <h2>Right in prose, wrong in JSON</h2>
+      <p>Packet 3 is worth writing down because the model was not confused about the code. Here is Qwen3 14B's own summary in the live JSON assessment:</p>
+      <blockquote><p>"The tests distinguish between correct and incorrect implementations by checking write_attempts. The original implementation passes test_no_write, whereas the mutant fails, indicating an extra write attempt. The requirement is met as the correct code does not write markers when the job is completed."</p></blockquote>
+      <p>In the same JSON object, it set <code>dispositions[0].status = "verified_closed"</code>, then emitted a blocking finding:</p>
+      <pre class="wrap-code"><code>{
+  "id": "evidence.1",
+  "path": "test_marker.py",
+  "severity": "medium",
+  "evidence": "logs/strong-mutant/junit.xml shows test_no_write failure with write_attempts=1, while logs/strong-original/junit.xml shows test_no_write passed with write_attempts=0",
+  "impact": "Failure of test_no_write in mutant indicates incorrect write attempt, confirming tests distinguish correct from incorrect implementations"
+}</code></pre>
+      <p>In that finding, <strong>the model filed a blocking <code>medium</code> defect whose <code>impact</code> field literally states that the test works as intended.</strong> On packet 4, an unrelated codebase with no prior finding, it did the same thing and blocked <code>tests/test_gate.py</code> because the mutated copy failed its boundary assertion.</p>
+      <p>That is a schema problem, not a reasoning problem. When an LLM judge's output schema only exposes a <code>findings</code> list with severities and has no field for <em>experimental confirmation</em>, a failing JUnit log inside the packet pushes the model to put it in the only structured slot available. The downstream merge gate then treats proof of test strength as a reason to block the PR.</p>
+
+      <h2>Design changes from this run</h2>
+      <ol>
+        <li><strong>Separate experimental verdicts from candidate defects in the schema.</strong> Store <code>weak_survived</code>, <code>targeted_detected</code>, and <code>inconclusive</code> as first-class fields distinct from <code>dispositions</code> (prior-finding closure) and <code>candidate_findings</code> (real bugs in the code under review).</li>
+        <li><strong>Add a regression case for mutant-as-evidence.</strong> Require that an expected mutant test failure can support evidence quality, never generate a blocking defect against an original candidate that passed.</li>
+        <li><strong>Keep closure bound to deterministic hashes.</strong> Auto-closing an evidence gap still requires checking that the run receipt matches the target source hash, test identity, and expected assertion, rather than trusting a reviewer model's prose.</li>
+      </ol>
+
+      <h2>Limitations</h2>
+      <ul>
+        <li><strong>Four live model runs are not a model benchmark.</strong> This experiment isolates a concrete schema failure mode; it does not estimate accuracy rates for Codex CLI or Qwen3 14B.</li>
+        <li><strong>The validator lived in the experiment script, not the public wheel.</strong> Proofpecker <code>v0.1.0</code> handled packet assembly, model invocation, receipt binding, and assessment; the deterministic mutation classifier ran in the validation harness.</li>
+        <li><strong>Raw logs are confounded on packet 3.</strong> Appending raw stdout/JUnit coincided with Qwen3 moving from a parser-rejected contradiction to a parseable response with a false-blocking finding, but a single run cannot isolate raw logs as the sole cause.</li>
+        <li><strong>Asymmetric coverage and self-attested metadata.</strong> Codex CLI was not run on packets 3 and 4, and its CLI receipt records the model identifier as <code>reviewer_attested</code> rather than server-reported.</li>
+        <li><strong>Mixed fixture provenance.</strong> The stop-marker tests were written specifically for the public example; only the <code>verification-spine</code> tests came verbatim from an existing public commit (<code>8e2b78a</code>).</li>
+      </ul>
+
+      <h2>Takeaways</h2>
+      <ol>
+        <li><strong>Test the test, not just the code.</strong> Snapshot checks routinely survive single-line bugs; a single targeted mutation exposes whether an assertion actually observes the claimed invariant.</li>
+        <li><strong>Negative controls are mandatory for automated verification.</strong> If import errors, timeouts, or unrelated assertion failures can be read as "mutant killed," the verification harness itself becomes noise.</li>
+        <li><strong>Judge schemas shape judge errors.</strong> When you feed failing mutant logs into a defect-only review schema, a model can understand the experiment perfectly and still break your release gate in JSON.</li>
+        <li><strong>Let tests be the oracle, not the model.</strong> Deterministic checks establish whether a mutation was caught; the reviewer's job is bounded judgment on scope and gaps, never substituting for test execution.</li>
+      </ol>
+
+      <h2>References</h2>
+      <ul>
+        <li>Public toolkit &amp; CLI release: <a href="https://github.com/vince-ni/proofpecker">github.com/vince-ni/proofpecker</a> (<code>v0.1.0</code>, MIT, offline zero-API-key demo via <code>proofpecker demo</code>).</li>
+        <li>Second test target: <a href="https://github.com/vince-ni/verification-spine">github.com/vince-ni/verification-spine</a> (commit <code>8e2b78a</code>).</li>
+        <li>Companion posts: <a href="cross-vendor-review.html">When the Judge Regresses: A Cross-Vendor Review Catch</a> · <a href="heldout-gate.html">Prompt Evolution Overfits: An Incident Report</a>.</li>
+      </ul>
+    </div>
+
+    <footer class="article-footer">
+      <p>Vince (Shenjunyan) Ni · <a href="../index.html">Home</a> · <a href="https://www.linkedin.com/in/shenjunyan-ni-b62a28126/">LinkedIn</a> · toolkit: <a href="https://github.com/vince-ni/proofpecker">Proofpecker</a> · system page: <a href="../zen.html">Zen</a></p>
+      <p class="footer__license">Text © Vince (Shenjunyan) Ni, licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; cite with the page URL and date. Code samples MIT.</p>
+    </footer>
+  </main>
+</body>
+</html>

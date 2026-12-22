@@ -6,6 +6,11 @@
   <title>When the Judge Regresses: A Cross-Vendor Review Catch · Vince Ni</title>
   <meta name="description" content="A one-line Unicode fix silently degraded the judge itself. Self-review passed it; a reviewer from a different vendor, forced to execute it, did not.">
   <meta name="author" content="Vince Ni (Shenjunyan Ni)">
+  <meta property="og:title" content="When the Judge Regresses: A Cross-Vendor Review Catch">
+  <meta property="og:description" content="A one-line Unicode fix silently degraded the judge itself. Self-review passed it; a reviewer from a different vendor, forced to execute it, did not.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://vince-ni.github.io/writing/cross-vendor-review.html">
+  <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -18,10 +23,18 @@
       <a class="article-back" href="../index.html">← Vince Ni</a>
       <h1 class="article-title">When the Judge Regresses: A Cross-Vendor Review Catch</h1>
       <p class="article-subtitle">Who reviews the reviewer? An incident report from the other side of the eval gate.</p>
-      <p class="article-meta"><span>Aug 2026</span><span>·</span><span>Incident report</span></p>
+      <p class="article-meta"><span>Aug 2026</span><span>·</span><span>Incident report</span><span>·</span><span>Updated Sep 2026</span></p>
+      <dl class="page-status" aria-label="Page status">
+        <div><dt>Status</dt><dd>finished</dd></div>
+        <div><dt>Evidence</dt><dd>two incident records; the folding fix and its regression test are public code</dd></div>
+        <div><dt>Confidence</dt><dd><strong>likely</strong> that an execute-don't-read contract with a regression suite catches judge regressions; only <strong>possible</strong> that vendor diversity adds much on its own — the two are confounded here</dd></div>
+        <div><dt>Last verified</dt><dd>2026-09-25 (incident records re-read; folding tests re-run) · <a href="https://github.com/vince-ni/vince-ni.github.io/commits/main/writing/cross-vendor-review.html">history</a></dd></div>
+        <div><dt>What would change my mind</dt><dd>a same-vendor reviewer under the same execute-with-both-suites contract catching the same regressions</dd></div>
+      </dl>
     </header>
 
     <div class="prose">
+      <div class="article-update"><strong>Update, September 2026.</strong> The incidents and the rule are unchanged. A Limitations section was added to state what this review contract does not establish: it is not a security certification, an acknowledgment in a log does not prove a human gave it, and two incidents are a pattern I act on, not a measured rate.</div>
       <div class="article-tldr"><strong>TL;DR</strong> — In mid-July 2026 I patched the lint script that judges my agent's output for brand-canon compliance. The patch passed my own review. A reviewer model from a different vendor — contractually required to <em>execute</em> the patched judge against evasion and regression suites, not just read it — caught that my one-line fix had silently degraded the judge below its pre-patch state. Three weeks later the pattern repeated at larger scale: same-vendor review of a batch of judging tools found zero must-fix issues; cross-vendor re-review found eight, all of which reproduced. The rule I now operate under: <strong>for judging assets, same-vendor review counts as unreviewed.</strong></div>
 
       <h2>The incident</h2>
@@ -33,7 +46,7 @@
 
       <h2>Why self-review missed it</h2>
       <p>I reviewed my own patch and passed it. So would most people, and — this is the uncomfortable part — so did the model that wrote it, when asked to double-check.</p>
-      <p>The mechanism is author anchoring. When you verify your own change, you verify your <em>intent</em>: does it now catch full-width evasion? It does. Test written, test green, ship. The question you don't ask is the one that matters: <em>what else did this line change?</em> The author — human or model — is structurally the wrong entity to ask it, because the author's attention is organized around the goal, not the side effects. A same-family model reviewing the patch inherits the same organization of attention. Agreement between them measures shared perspective, not correctness.</p>
+      <p>The mechanism is author anchoring. When you verify your own change, you verify your <em>intent</em>: does it now catch full-width evasion? It does. Test written, test green, ship. The question you don't ask is the one that matters: <em>what else did this line change?</em> The author — human or model — is poorly placed to ask it, because the author's attention is organized around the goal, not the side effects. A same-family model reviewing the patch inherits the same organization of attention. Agreement between them measures shared perspective, not correctness.</p>
 
       <h2>The catch</h2>
       <p>The reviewer that caught it was a model from a different vendor, and the review contract was the operative part:</p>
@@ -54,12 +67,21 @@
       <p>The symmetric corollary: reviewers get things wrong in the accusing direction too. Every refutation in both incidents above was accepted only after I reproduced it against real bytes. The pipeline is fixed: <strong>cross-vendor refutation → human reproduction → fix → full re-verification</strong> (both suites — the fix must catch what it should <em>and</em> not break what it shouldn't).</p>
 
       <h2>What this costs, honestly</h2>
-      <p>A second vendor's review costs money and wall-clock time. I don't apply it to everything — only to assets where an undetected error compounds: the judges themselves, anything published externally, anything touching permissions or data. And it is not insurance: different vendors' models still share training-distribution overlap, so cross-vendor buys you <em>less-correlated</em> blind spots, not uncorrelated ones. The final backstop is unchanged — consequential judgments get reproduced by a human.</p>
+      <p>A second vendor's review costs money and wall-clock time. I don't apply it to everything — only to assets where an undetected error compounds: the judges themselves, anything published externally, anything touching permissions or data. And it is not insurance: different vendors' models still share training-distribution overlap, so the most cross-vendor review can buy is <em>less-correlated</em> blind spots, and I have not measured how much less in my own case. The final backstop is unchanged — consequential judgments get reproduced by a human.</p>
+
+      <h2>Limitations</h2>
+      <ul>
+        <li><strong>Cross-vendor review is not a security certification.</strong> It raises the chance that a regression in a judging asset is noticed before it ships. It does not establish that the asset, or the system around it, is secure, and the open-source gate's SECURITY.md says so in its own words.</li>
+        <li><strong>An acknowledgment is not proof of a human.</strong> The promotion log requires an explicit acknowledgment string; the library can check that one was supplied, not who supplied it. Human-ness has to come from the deployment: approval interfaces, signed slips, file permissions.</li>
+        <li><strong>Append-only is an API property, not a file property.</strong> Nothing here prevents editing the log with a text editor. Tamper evidence belongs to git history, permissions or a hash chain layered on top.</li>
+        <li><strong>Two incidents are not a rate.</strong> Zero versus eight on one batch, and one caught regression, are enough for me to adopt the rule in a one-person system. They are not a measurement of how often same-vendor review misses what cross-vendor review catches.</li>
+        <li><strong>Vendor and contract are confounded.</strong> The cross-vendor reviewer also worked under the stricter execute-don't-read contract with both suites. I attribute the catch to the contract as much as to the vendor, and this evidence cannot separate the two.</li>
+      </ul>
 
       <h2>Takeaways</h2>
       <ol>
         <li><strong>The judge is code too, and its regressions are the expensive ones.</strong> A broken worker fails a task; a broken judge silently corrupts every verdict after it.</li>
-        <li><strong>Verify side effects, not intent.</strong> After any fix, run the inputs that used to pass. The author will never think to; that's not a character flaw, it's what authorship does to attention.</li>
+        <li><strong>Verify side effects, not intent.</strong> After any fix, run the inputs that used to pass. The author rarely thinks to; that's not a character flaw, it's what authorship does to attention.</li>
         <li><strong>Same-family review measures agreement, not correctness.</strong> If the review matters, the reviewer should come from a different stable — and should be made to execute the code.</li>
         <li><strong>Trust asymmetrically.</strong> Investigate refutations; discount endorsements. Then reproduce before you believe either.</li>
         <li><strong>Blanket normalization is a loaded gun.</strong> NFKC folds symbols, ligatures, and superscripts along with the characters you meant. When rules depend on literal characters, fold <em>exactly</em> the range you intend and nothing else.</li>
@@ -74,7 +96,8 @@
     </div>
 
     <footer class="article-footer">
-      <p>Vince (Shenjunyan) Ni · <a href="https://www.linkedin.com/in/shenjunyan-ni-b62a28126/">LinkedIn</a> · <a href="https://furizen.com">Furizen</a> · system architecture: <a href="../zen.html">Zen Ω</a></p>
+      <p>Vince (Shenjunyan) Ni · <a href="../index.html">Home</a> · <a href="https://www.linkedin.com/in/shenjunyan-ni-b62a28126/">LinkedIn</a> · the folding fix and its regression test: <a href="https://github.com/vince-ni/verification-spine">verification-spine</a> · system page: <a href="../zen.html">Zen</a></p>
+      <p class="footer__license">Text © Vince (Shenjunyan) Ni, licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; cite with the page URL and date. Code samples MIT.</p>
     </footer>
   </main>
 </body>

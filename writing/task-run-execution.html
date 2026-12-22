@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>When the Agent Stops, the Work Should Not Disappear · Vince Ni</title>
+  <meta name="description" content="A design note on separating Task, Run and Execution in a long-running agent system: why one session is the wrong unit of continuity, what the split buys, and what the design does not yet prove.">
+  <meta name="author" content="Vince Ni (Shenjunyan Ni)">
+  <meta property="og:title" content="When the Agent Stops, the Work Should Not Disappear">
+  <meta property="og:description" content="Task, Run and Execution as three objects instead of one session. A design note, candidate status, with the unverified parts named.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://vince-ni.github.io/writing/task-run-execution.html">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../article.css">
+</head>
+<body>
+  <main class="container">
+    <header class="article-header">
+      <a class="article-back" href="../index.html">← Vince Ni</a>
+      <h1 class="article-title">When the Agent Stops, the Work Should Not Disappear</h1>
+      <p class="article-subtitle">Separating Task, Run and Execution in a long-running agent system. A design note: the split is designed and partially specified, not implemented, and no recovery experiment has been run.</p>
+      <p class="article-meta"><span>Sep 2026</span><span>·</span><span>Design note</span><span>·</span><span class="tag tag--design">Candidate</span></p>
+      <dl class="page-status" aria-label="Page status">
+        <div><dt>Status</dt><dd>in progress</dd></div>
+        <div><dt>Evidence</dt><dd>design documents only; three minimal fields written to an isolated store</dd></div>
+        <div><dt>Confidence</dt><dd><strong>possible</strong> that the three-object split pays for itself outside my workflow — no recovery experiment, no second provider, no team</dd></div>
+        <div><dt>Last verified</dt><dd>2026-09-25 (architecture status re-read against the frozen baseline) · <a href="https://github.com/vince-ni/vince-ni.github.io/commits/main/writing/task-run-execution.html">history</a></dd></div>
+        <div><dt>What would change my mind</dt><dd>a real end-to-end run where a failed Execution is resumed by a different model without a human re-explaining the task; or one where the overhead of three objects stops work that a session would have finished</dd></div>
+      </dl>
+    </header>
+
+    <div class="prose">
+      <div class="article-tldr"><strong>TL;DR</strong> — In my own workflow, durable work state was tied to one unit of continuity: the session. When it ended, the work state ended with it, and switching models meant I carried the context by hand. My next architecture for Zen replaces that with three objects. A <em>Task</em> is what must be achieved. A <em>Run</em> is the continuing attempt to achieve it, across sessions, models and sandboxes. An <em>Execution</em> is one concrete try by one model in one environment. Executions fail; Runs do not disappear. This note explains the reasoning and names what is still unproven.</div>
+
+      <h2>The problem</h2>
+      <p>I run my daily work on a personal agent system. Over two years the recurring loss was not a wrong answer; it was work evaporating. An unattended job would hit a question only I could answer and stop. A vendor outage would kill a session mid-task. A better model would appear and I would want to hand the same task to it. In every case the state of the work lived inside a chat window, and the only recovery was to open a new window and re-explain.</p>
+
+      <h2>The observation</h2>
+      <p>Looking at the failures, three different things had been collapsed into "the session":</p>
+      <ul>
+        <li>What I wanted, with its acceptance criteria, which rarely changed.</li>
+        <li>How far the attempt had progressed and what remained, which had to survive any restart.</li>
+        <li>The particular model, harness, budget and tools of one try, which was exactly the thing that kept dying.</li>
+      </ul>
+      <p>The first two deserve to outlive the third. The third deserves a precise record so that the next try can start where the last one ended rather than from my memory.</p>
+
+      <h2>The wrong assumption</h2>
+      <p>The tempting fix is a better session: longer context, resumable threads, a memory feature from the provider. Each of these helps, and each keeps the same unit. In my setup a resumable thread lived inside one provider's tooling, and provider memory was a cache my system did not control and could not verify. Neither answers the question that matters after a failure: what was actually completed, what side effects happened, and what is the next allowed action?</p>
+
+      <h2>The trade-off</h2>
+      <p>Three objects cost more than one. The design accepts that cost on one condition, stated in the architecture as a rule: every kind of fact has exactly one writable authority, and every other place holds a reference or a projection. Otherwise three objects become three competing copies of "latest status", which is worse than one session.</p>
+      <p>The second trade-off is scope. The candidate deliberately does not add a task tracker, a scheduler, or an orchestration framework. It reuses the existing run records and adds the minimum: a task identity, a requirement revision counter, and an "acceptance required" flag that defaults to true and cannot be switched off by a retry.</p>
+
+      <h2>The mechanism</h2>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Task, Run and Execution compared">
+      <table>
+        <thead><tr><th>Object</th><th>Holds</th><th>Continuity</th></tr></thead>
+        <tbody>
+          <tr><td>Task</td><td>Intent, requirements, acceptance, dependencies, scope</td><td>Keeps the original goal and its revisions; is not a model session</td></tr>
+          <tr><td>Run</td><td>The continuing attempt to solve one Task</td><td>Survives changes of executor, failures and hand-offs without a new identity</td></tr>
+          <tr><td>Execution</td><td>One model + harness + environment attempt</td><td>Records tools, versions, budget, events and exit reason</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Two rules follow from the split. First, blocked and pending-approval state belongs to the Run and must be durable; it may not live only in an orchestrator's memory, or a restart loses the one fact that matters. Second, a session or agent ending is not a Run completing. Completion is decided against the Task's acceptance, and acceptance is recorded separately from the technical check.</p>
+      <p>The sentence the whole design rests on: <strong>artifact exists ≠ technical review passed ≠ user accepted ≠ execution authorized ≠ formal knowledge published.</strong> These are five facts that cannot stand in for each other. They are not five steps every task must walk through; an internal task can end after the technical check. But a file on disk is never evidence that anyone accepted it.</p>
+      <p>Recovery, as designed: re-read the Run and its authority, reconcile against the last valid artifact, never replay a side effect that already happened, stop and verify when a side effect is uncertain, then start a new Execution within the allowed scope. The Run continues; the failed Execution stays on record as failed.</p>
+
+      <h2>Reproduction</h2>
+      <p>There is nothing to reproduce yet, and this is the point of labeling the note a design. What exists: the three minimal Run fields were written to an isolated verification store in September 2026, with existing real Runs left read-only, and the documents that specify the objects were frozen on September 19, 2026 as the single implementation target. What does not exist: a Task as a first-class runtime object, an Execution record beyond partial observation, a router, and a real end-to-end slice. The architecture document says it plainly: a field existing is not a service existing.</p>
+
+      <h2>Counter-example</h2>
+      <p>The split is wrong for short, single-shot work. A one-message question with no side effects and no acceptance criterion gains nothing from a Run record and pays the overhead of one. The design handles this by allowing an internal Run to be created with acceptance not required, but only at creation, never retroactively. The general lesson is that continuity objects earn their cost only where work outlives the process that started it.</p>
+
+      <h2>Limitations</h2>
+      <ul>
+        <li>This is a design from a one-person system. It has not been tested against a team, concurrent writers, or a second real provider.</li>
+        <li>No recovery experiment has been run. The recovery procedure above is what the documents say should happen, not what has been observed to happen.</li>
+        <li>The related incident reports on this site concern the judging layer, which does run. They are not evidence for this note.</li>
+        <li>The idea is not original. Work-item versus attempt separation appears in several open agent frameworks; the candidate borrows the pattern and adds the requirement that a Run persist across providers and sandboxes. Borrowing is acknowledged in the design as a rule: reference, do not adopt as a runtime dependency.</li>
+      </ul>
+
+      <h2>Related</h2>
+      <ul>
+        <li>Project page: <a href="../zen.html">Zen — A Personal Agent System Built Around a Judging Layer</a>, section "What is designed, not built".</li>
+        <li>The gate that does run: <a href="heldout-gate.html">Prompt Evolution Overfits</a> and <a href="https://github.com/vince-ni/verification-spine">verification-spine</a>.</li>
+      </ul>
+    </div>
+
+    <footer class="article-footer">
+      <p>Vince (Shenjunyan) Ni · <a href="../index.html">Home</a> · <a href="https://www.linkedin.com/in/shenjunyan-ni-b62a28126/">LinkedIn</a> · system page: <a href="../zen.html">Zen</a></p>
+      <p class="footer__license">Text © Vince (Shenjunyan) Ni, licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; cite with the page URL and date. Code samples MIT.</p>
+    </footer>
+  </main>
+</body>
+</html>

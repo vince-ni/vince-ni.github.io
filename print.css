@@ -51,8 +51,33 @@
     gap: 0.2rem 0.9rem;
   }
 
-  .hero__meta a {
+  .hero__meta a,
+  .hero__meta-text {
     color: black;
+    border: none;
+    background: none;
+    padding: 0;
+  }
+
+  .hero__meta li + li::before {
+    content: '·';
+    margin-right: 0.6rem;
+    color: #666;
+  }
+
+  .article-back,
+  .hero--cv .article-back {
+    display: none;
+  }
+
+  .experience__note {
+    color: #222;
+    font-style: normal;
+  }
+
+  .education > p:first-child {
+    font-size: 10.5pt;
+    margin-bottom: 0.1rem;
   }
 
   /* ============ Sections compact ============ */

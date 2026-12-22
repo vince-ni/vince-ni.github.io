@@ -235,6 +235,13 @@ a:focus-visible {
   transform: translateY(-1px);
 }
 
+.hero--cv .article-back {
+  display: inline-block;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  margin-bottom: 2rem;
+}
+
 /* ============ Sections ============ */
 
 .section {
@@ -536,4 +543,11 @@ a:focus-visible {
   .footer {
     margin-top: 4rem;
   }
+}
+
+.footer__license,
+.article-footer .footer__license {
+  margin-top: 0.75rem;
+  font-size: 0.8rem;
+  color: var(--text-subtle);
 }

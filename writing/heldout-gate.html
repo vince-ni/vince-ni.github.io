@@ -6,6 +6,11 @@
   <title>Prompt Evolution Overfits: An Incident Report · Vince Ni</title>
   <meta name="description" content="How a held-out gate stopped my prompt optimizer from shipping a regression that looked like progress — with the actual run log.">
   <meta name="author" content="Vince Ni (Shenjunyan Ni)">
+  <meta property="og:title" content="Prompt Evolution Overfits: An Incident Report">
+  <meta property="og:description" content="A held-out gate discarded a prompt candidate that improved on training data and regressed on held-out, walked through with the actual run log.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://vince-ni.github.io/writing/heldout-gate.html">
+  <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -18,11 +23,19 @@
       <a class="article-back" href="../index.html">← Vince Ni</a>
       <h1 class="article-title">Prompt Evolution Overfits: An Incident Report</h1>
       <p class="article-subtitle">How a held-out gate stopped my optimizer from shipping a regression that looked like progress.</p>
-      <p class="article-meta"><span>Aug 2026</span><span>·</span><span>Incident report</span></p>
+      <p class="article-meta"><span>Aug 2026</span><span>·</span><span>Incident report</span><span>·</span><span>Updated Dec 2026</span></p>
+      <dl class="page-status" aria-label="Page status">
+        <div><dt>Status</dt><dd>finished</dd></div>
+        <div><dt>Evidence</dt><dd>primary run logs; public run-record fixtures (v0.2.1)</dd></div>
+        <div><dt>Confidence</dt><dd><strong>likely</strong> that the mechanism generalizes beyond this system — the events are logged, but the lesson rests on three runs in one skill slot</dd></div>
+        <div><dt>Last verified</dt><dd>2026-12-22 (v0.2.1 fixtures &amp; hardening re-run: 40/40 pytest passing; held-out counts re-checked 2026-09-25) · <a href="https://github.com/vince-ni/vince-ni.github.io/commits/main/writing/heldout-gate.html">history</a></dd></div>
+        <div><dt>What would change my mind</dt><dd>a held-out gate with rotation and adversarial refresh that still lets an over-fit candidate through at team scale</dd></div>
+      </dl>
     </header>
 
     <div class="prose">
-      <div class="article-tldr"><strong>TL;DR</strong> — On June 9, 2026, the prompt-evolution loop in my personal agent system produced a candidate that scored <em>higher</em> on its training objective and <em>worse</em> on a held-out set it had never seen. The gate discarded it automatically. This post walks through the actual run log, the mechanism that made the catch possible, and what I'd tell anyone optimizing prompts without a held-out split: you are almost certainly shipping over-fit, and you have no way to know.</div>
+      <div class="article-update"><strong>Update, September 2026.</strong> The run-log numbers and the mechanism are unchanged. Added: a note that the sanitized fixtures shipped with the open-source gate make these verdicts recomputable but do not independently attest the events; a correction about the fixture's noise-floor values; and three sections that turn this from an experience report into something closer to a case study, following Runeson and Höst (2009): why this case, threats to validity, and what generalizes to what. The held-out set size was re-checked on September 25, 2026.</div>
+      <div class="article-tldr"><strong>TL;DR</strong> — On June 9, 2026, the prompt-evolution loop in my personal agent system produced a candidate that scored <em>higher</em> on its training objective and <em>worse</em> on a held-out set it had never seen. The gate discarded it automatically. This post walks through the actual run log, the mechanism that made the catch possible, and what I'd tell anyone optimizing prompts without a held-out split: you may be shipping over-fit, and you have no way to know.</div>
 
       <h2>The incident</h2>
       <p>My agent system improves its own skills through reflective prompt evolution, in the spirit of GEPA (Agrawal et al., 2025): execute, collect feedback, mutate the instruction, re-score. The subject here was an SEO-writing skill for <a href="https://furizen.com">Furizen</a>, the DTC pet brand I run — real copy, real customers, not a benchmark.</p>
@@ -40,6 +53,9 @@
       <p>And held-out fitness fell from 0.727 to 0.682.</p>
       <p>The system's noise floor for this slot was ε = 0.017 (estimated from repeated sampling). Against that: the round-2 training "gain" was +0.004 — <strong>inside the noise</strong>. The held-out regression was −0.045 — <strong>2.7× the noise floor</strong>. The verdict logic reads exactly one way: this candidate learned the test, not the job. Status: <code>discard-overfit</code>. The candidate never shipped.</p>
 
+      <h2>Why this case, and why one case</h2>
+      <p>A single case is worth reporting when it is typical, critical, revelatory or unique. This one is offered as revelatory: the failure mode, a self-improving loop over-fitting its own feedback set, is widely warned about, but a logged instance in a production system, with the gate's verdict recorded at the time rather than reconstructed afterwards, is rare in the open. It is also unique in a narrower sense: the same person designed the gate, runs the business it protects, and pays for a wrong verdict. I make no claim that it represents agent systems in general; the last section says which systems the lessons plausibly extend to.</p>
+
       <h2>Why round 2 fooled the training set</h2>
       <p>The round-2 mutation piled instruction mass onto the specific failure cases in the feedback set — forbidden-term fixes, formatting minutiae, citation-domain rules. Each added constraint bought a fraction of a point on the cases that had prompted it, and collectively they made the instruction more brittle on anything else. That is the textbook over-fit signature, and it is invisible if your only scoreboard is the data you optimized against.</p>
       <p>This is worth stating bluntly because prompt work has quietly regressed to pre-ML hygiene. Nobody with ML training would evaluate a model on its training set — yet that is precisely how most teams iterate on prompts: tweak, re-run the same examples, watch the score go up, ship. The score always goes up. That's what optimizing against a fixed set <em>does</em>. GEPA's authors handle this with disjoint feedback and validation sets; most production prompt pipelines I've seen handle it with optimism.</p>
@@ -52,18 +68,40 @@
       <p><strong>4. Passing the gate still isn't shipping.</strong> Held-out survival earns advancement inside the loop. Formal promotion — the instruction actually taking over production — additionally requires explicit human acknowledgment, recorded in an append-only log. In this system's entire history there has been exactly one formal promotion (held-out 0.825 → 0.934, human-acked) and zero auto-promotions. The eval assets themselves sit behind an ACL the executing agent cannot write to: the optimizer does not own the judge.</p>
 
       <h2>What happened after</h2>
-      <p>The thin spot in this story is honest to name: at the time of the incident, this slot's held-out split was a <strong>single rubric-scored case</strong> (the set was 3 train / 1 held-out). The mechanism worked, but one case is a tripwire, not a test suite. The set has since been expanded — to 8 train / 4 held-out in early July, and 13 / 7 as of this writing — and two subsequent runs under the larger set are what give me confidence the gate generalizes:</p>
+      <p>The thin spot in this story is honest to name: at the time of the incident, this slot's held-out split was a <strong>single rubric-scored case</strong> (the set was 3 train / 1 held-out). The mechanism worked, but one case is a tripwire, not a test suite. The set has since been expanded — to 8 train / 4 held-out in early July, and 13 / 7 as of September 2026 — and two subsequent runs under the larger set show the gate deciding in both directions:</p>
       <ul>
         <li><strong>July 4:</strong> a candidate beat the expanded held-out baseline 0.825 → 0.934, and became the system's single formal, human-acknowledged promotion.</li>
         <li><strong>July 5:</strong> the next candidate scored 0.952 on held-out against the promoted baseline's 0.956 — inside the noise floor, alongside a clear train-side regression (0.946 → 0.836) — and the machine <strong>declined to promote</strong>. (Each run re-scores its baseline from fresh samples, which is why the promoted instruction reads 0.956 here and 0.934 the day before: scores are measurements, not stored constants.) A gate that can only say yes is decoration.</li>
       </ul>
 
+      <h2>Reproduction</h2>
+      <p>The verdict logic and the three runs above ship as sanitized run-record fixtures in <a href="https://github.com/vince-ni/verification-spine">verification-spine</a>: the fitness scores verbatim, the private instruction text removed. <code>tests/test_fixtures.py</code> recomputes each of the four non-baseline verdicts from the parent round's scores and asserts it matches. That makes the receipts mechanically reproducible from a shipped artifact. It does not, and cannot, independently attest that the underlying production events occurred; that claim rests on the author, and you should weigh it as such.</p>
+      <p>A correction found in review on September 25, 2026: in v0.2.0 the July rows in the shipped fixture carried the June run's noise floor (0.017) instead of the values those runs actually measured (0.1006 on July 4, 0.0262 on July 5), and their edit summaries were paraphrased rather than copied. The verdicts are unchanged under the original thresholds, but the fixture's own provenance note overstated "verbatim". Corrected in <code>verification-spine v0.2.1</code> (December 22, 2026): the July rows now carry their measured noise floors and verbatim edit summaries, with editorial annotations moved to a separate <code>note</code> field.</p>
+
       <h2>Limitations</h2>
       <p>This is an n-of-1 system run by its own author. Fitness here is rubric pass-rate on deterministic checks (brand canon, structure, evidence density, citation grounding), not human quality judgment — the rubric can itself be gamed, which is exactly why promotion keeps a human in the loop. Held-out sets this small demonstrate the mechanism, not statistical power; rotation and set-hardening are ongoing work. I'd expect the same architecture at team scale to need adversarial case generation and periodic held-out refresh to stay honest.</p>
+      <ul>
+        <li><strong>The noise floor is not a significance test.</strong> ε is a sample standard deviation from two repeated scorings of the same artifact. A delta beyond ε is a decision rule that filters obvious noise; it is not a guarantee that the difference is statistically significant at this sample size.</li>
+        <li><strong>Not showing the held-out set to the model is necessary, not sufficient.</strong> The optimizer never reads the held-out cases, but it does receive pass/fail on them round after round. Over enough rounds that feedback channel can still over-fit. Rotation is the intended remedy and is unfinished.</li>
+        <li><strong>The published run records are not blind evidence.</strong> The fixtures contain aggregate scores, thresholds and round structure, not the held-out cases themselves; but once those records shipped in a public repository, any future optimizer with web access could in principle see them. They serve as regression fixtures now, not as a blind set.</li>
+        <li><strong>Few cases cannot support a general claim.</strong> One discard, one promotion and one refusal show that the gate can say no in both directions. They do not show how often it is right.</li>
+      </ul>
+
+      <h2>Threats to validity</h2>
+      <p>Four categories, with the countermeasures actually taken.</p>
+      <ul>
+        <li><strong>Construct.</strong> Fitness is rubric pass-rate, not human quality; a candidate can satisfy every check and still write worse copy. Countermeasure: promotion keeps a human in the loop; the rubric is a filter, not the definition of quality. Residual: the rubric's own blind spots are unmeasured.</li>
+        <li><strong>Internal.</strong> Each run re-measures its own noise floor from two repeated scorings, so ε is coarse: June 9 measured 0.017, July 4 measured 0.101, July 5 measured 0.026. The July 4 pass cleared its floor by 0.008, which a third scoring could have erased. The June 9 held-out set held, as far as the case file's revision note lets me reconstruct, a single case, so the discard rests on one case's regression. Mutations are model-generated, so I cannot isolate which added rule caused it. Countermeasures: the set was expanded (8/4 in July, 13/7 by September); thresholds are fixed in code and cannot be tuned per round.</li>
+        <li><strong>External.</strong> One system, one author, one skill slot in detail; the other four gate passes share the author and rubric family. Nothing here shows how often the verdicts are right.</li>
+        <li><strong>Reliability.</strong> The private logs cannot be audited from outside; the public fixture reproduces the computation, not the events (the v0.2.0 July-row ε discrepancy noted above was corrected in v0.2.1). Because it is public, it no longer serves as blind evidence.</li>
+      </ul>
+
+      <h2>What generalizes, and to what</h2>
+      <p>I claim analytical generalization only, to systems that share four characteristics: an automated loop mutates an instruction or policy from feedback; the feedback signal is a score the loop can observe; a silently worse policy costs something in production rather than on a benchmark; and the team is too small to review every candidate by hand. For those systems the five takeaways below transfer. I do not claim that small held-out sets give statistical power, that the noise floor is a significance test, that reusing held-out pass/fail as feedback over many rounds is safe, or that these verdict rates carry over.</p>
 
       <h2>Takeaways</h2>
       <ol>
-        <li><strong>If your prompts improve every iteration, you are measuring the wrong thing.</strong> Optimizing against your evaluation set guarantees the number goes up. Hold cases out or you're flying blind.</li>
+        <li><strong>If your prompts improve every iteration, you are measuring the wrong thing.</strong> Optimizing against your evaluation set pushes that number up whether or not the job got better. Hold cases out or you're flying blind.</li>
         <li><strong>A noise floor turns scores into decisions.</strong> Estimate variance from repeated sampling and refuse to interpret deltas beneath it. Most "improvements" I've measured were noise.</li>
         <li><strong>Emit verdicts, not dashboards.</strong> Fixed comparison logic (<code>discard-overfit</code> as a first-class outcome) removes the human temptation to rationalize a favorable score.</li>
         <li><strong>Separate "passed the gate" from "shipped."</strong> Machine gates filter; humans promote. The append-only promotion log costs nothing and makes the whole history auditable.</li>
@@ -75,11 +113,13 @@
         <li>Agrawal et al., <em>GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning</em> (ICLR 2026), <a href="https://arxiv.org/abs/2507.19457">arXiv:2507.19457</a> — the disjoint feedback/Pareto-validation design this loop follows.</li>
         <li>Khattab et al., <em>DSPy</em> — programmatic prompt optimization that popularized treating prompts as learned parameters (the regime where held-out discipline becomes non-optional).</li>
         <li>Husain, H., <em>Your AI Product Needs Evals</em> — the practitioner case for error analysis and eval-first iteration.</li>
+        <li>Runeson, P. and Höst, M., <em>Guidelines for conducting and reporting case study research in software engineering</em>, Empirical Software Engineering 14(2), 2009 — the case-selection, validity and analytical-generalization structure used above.</li>
       </ul>
     </div>
 
     <footer class="article-footer">
-      <p>Vince (Shenjunyan) Ni · <a href="https://www.linkedin.com/in/shenjunyan-ni-b62a28126/">LinkedIn</a> · <a href="https://furizen.com">Furizen</a> · more on the system architecture: <a href="../zen.html">Zen Ω</a></p>
+      <p>Vince (Shenjunyan) Ni · <a href="../index.html">Home</a> · <a href="https://www.linkedin.com/in/shenjunyan-ni-b62a28126/">LinkedIn</a> · code and fixtures: <a href="https://github.com/vince-ni/verification-spine">verification-spine</a> · system page: <a href="../zen.html">Zen</a></p>
+      <p class="footer__license">Text © Vince (Shenjunyan) Ni, licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; cite with the page URL and date. Code samples MIT.</p>
     </footer>
   </main>
 </body>

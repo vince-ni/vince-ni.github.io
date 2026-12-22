@@ -3,9 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Zen Ω — A Personal Agent System Built Around a Verification Spine · Vince Ni</title>
-  <meta name="description" content="The evaluation architecture of a production personal agent system: held-out gates, promotion governance, bi-temporal memory, fail-closed autonomy. Every number traceable to a primary log.">
+  <title>Zen — A Personal Agent System Built Around a Judging Layer · Vince Ni</title>
+  <meta name="description" content="What problem Zen solves, what I decided, what has actually run (with dates and sources), what is still a candidate design, and how to check each claim.">
   <meta name="author" content="Vince Ni (Shenjunyan Ni)">
+  <meta property="og:title" content="Zen — A Personal Agent System Built Around a Judging Layer">
+  <meta property="og:description" content="Held-out promotion gate, human-anchored promotion, provenance-typed memory, fail-closed autonomy. Every number traces to a primary log; every design is labeled by status.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://vince-ni.github.io/zen.html">
+  <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -16,56 +21,113 @@
   <main class="container">
     <header class="article-header">
       <a class="article-back" href="index.html">← Vince Ni</a>
-      <h1 class="article-title">Zen Ω — A Personal Agent System Built Around a Verification Spine</h1>
-      <p class="article-subtitle">For the past two years I have run my daily work — and <a href="https://furizen.com">Furizen</a>, the US direct-to-consumer pet brand I solo-founded — on a self-built agent system on Claude Code. This page documents its evaluation architecture and results. The implementation is private; the methodology is not.</p>
-      <p class="article-meta"><span>System documentation</span><span>·</span><span>Updated Aug 2026</span></p>
+      <h1 class="article-title">Zen — A Personal Agent System Built Around a Judging Layer</h1>
+      <p class="article-subtitle">Since 2024 I have run my daily work, and <a href="https://furizen.com">Furizen</a>, the US direct-to-consumer pet brand I founded, on a self-built agent system. This page separates three things that are easy to blur: what has actually run, what is public code, and what is still a design.</p>
+      <p class="article-meta"><span>Project page</span><span>·</span><span>Updated Dec 2026</span></p>
+      <dl class="page-status" aria-label="Page status">
+        <div><dt>Status</dt><dd>in progress (the system keeps changing; this page is revised, not rewritten)</dd></div>
+        <div><dt>Evidence</dt><dd>primary run logs, public code, a script-generated component registry, controlled mutation experiment, design documents — each section is tagged</dd></div>
+        <div><dt>Confidence</dt><dd><strong>certain</strong> for the logged events; <strong>likely</strong> that the governance composition is what made them catchable; <strong>possible</strong> that it holds at team scale</dd></div>
+        <div><dt>Last verified</dt><dd>2026-12-22 (v0.2.1 fixtures &amp; hardening re-run: 40/40 pytest passing; Proofpecker v0.1.0 &amp; Nov 25 mutation experiment verified; kernel count &amp; registry last verified 2026-09-25) · <a href="https://github.com/vince-ni/vince-ni.github.io/commits/main/zen.html">history</a></dd></div>
+        <div><dt>What would change my mind</dt><dd>a team running the same gates and still shipping over-fit or judge regressions at a rate no better than without them</dd></div>
+      </dl>
     </header>
 
     <div class="prose">
-      <h2>The premise</h2>
-      <p>Agent output compounds only as fast as you can trust your judge. Most agent systems scale generation and leave verification to vibes; then every gain is provisional and every regression is silent. So this system is organized around the opposite priority: <strong>the first question of every task is "how will we know it's right?"</strong> Model choice is just a performance parameter; trust lives in the judging assets — test suites, held-out evals, promotion gates, and human sign-off boundaries.</p>
+      <p class="status-key"><span class="tag tag--run">Running</span> has operated for months with logs · <span class="tag tag--code">Public code</span> anyone can execute · <span class="tag tag--design">Candidate</span> designed, not implemented · <span class="tag tag--gap">Gap</span> known missing</p>
 
-      <h2>The self-improvement ratchet</h2>
-      <p>The system's skills (prompt + scaffold bundles) improve through a reflective-evolution loop in the spirit of GEPA (Agrawal et al., 2025): candidates are mutated from execution feedback, then scored on a <strong>disjoint held-out set</strong> they never trained against, with a Pareto noise-floor gate on top. What I added is promotion governance:</p>
-      <ul>
-        <li><strong>A machine gate that can say no.</strong> Candidates that improve on the feedback objective but fail to beat the held-out baseline are discarded, not shipped.</li>
-        <li><strong>A human gate above the machine gate.</strong> Passing held-out earns "keep-advance" status only. A formal promotion additionally requires explicit human acknowledgment, recorded in an append-only log. The machine has never self-promoted — zero auto-promotions to date.</li>
-        <li><strong>Anti-gaming ACL.</strong> The eval assets are held-out in the organizational sense too: the executing agent is forbidden from editing them. A judge the optimizer can touch is not a judge.</li>
-      </ul>
-      <p>A minimal, tested reference implementation of the gate, the promotion log, and the folding repair is open source: <a href="https://github.com/vince-ni/verification-spine">verification-spine</a>.</p>
+      <h2>The problem</h2>
+      <p>Agent output compounds only as fast as you can trust your judge. A self-improving loop will learn to win whatever score it can see, so every gain measured on the data it optimized against is provisional and every regression is silent. Running a real business on such a loop, with no engineering team behind me, made that failure mode personal rather than academic.</p>
 
-      <h2>Receipts (every number traces to a primary log)</h2>
+      <h2>What I decided</h2>
       <ul>
-        <li><strong>The gate caught a real over-fit.</strong> Furizen's SEO-writing skill's round-1 candidate passed held-out (0.318 → 0.727, train 0.349 → 0.821) and earned keep-advance; the round-2 candidate nudged the training objective up (+0.004, inside the noise floor) but regressed held-out by 0.045 — 2.7× the noise floor — and was <strong>discarded by the gate</strong> (verdict: discard-overfit). <a href="writing/heldout-gate.html">Full incident report →</a></li>
-        <li><strong>Generalization across subjects.</strong> Five held-out gate passes across three unrelated skill domains (structuring, verification, SEO), including a verification skill lifted 0.750 → 1.000 in two independent runs.</li>
-        <li><strong>One formal promotion, human-acknowledged.</strong> Held-out 0.8247 → 0.9336, promoted only after explicit human sign-off.</li>
-        <li><strong>The gate also refuses.</strong> A later candidate scored 0.9520 against a promoted baseline of 0.9563 — inside the noise floor — and the machine declined to promote. Restraint is a feature.</li>
-        <li><strong>234 tests</strong> on the kernel (as of Aug 2026).</li>
+        <li><strong>The first question of every task is "how will we know it's right?"</strong> Model choice is a performance parameter; trust lives in the judging assets: test suites, held-out evals, promotion gates, and human sign-off boundaries.</li>
+        <li><strong>The optimizer must not own the judge.</strong> Held-out cases never appear in the mutation context, and the eval assets sit behind an access rule the executing agent cannot write through.</li>
+        <li><strong>Machine gates filter; humans promote.</strong> Passing held-out earns "keep-advance" inside the loop. Taking over production is a separate, acknowledged event in an append-only log.</li>
+        <li><strong>Authorization is granted per action, not per agent.</strong> Each task is labeled attended or unattended; unattended work has a deny list (sending, deleting important files, public changes, money); blanket approvals expire the same day.</li>
+        <li><strong>Complexity is a liability.</strong> The system was compressed once it grew past what I could explain: 14 skills to 3 core, 22 state files to 0, 8 schedulers to 4, then regrown only against real use.</li>
       </ul>
 
-      <h2>Memory with an expiry date</h2>
-      <p>Agent memory here is plain Markdown with temporal governance, converging on the bi-temporal design Zep/Graphiti pioneered for knowledge graphs (Rasmussen et al., 2025):</p>
+      <h2>What has actually run <span class="tag tag--run">Running</span></h2>
+      <p>The self-improvement loop follows GEPA (Agrawal et al., 2025): candidates are mutated from execution feedback, then scored on a <strong>disjoint held-out set</strong> with a noise-floor gate. Every number below traces to a primary log; the incidents are written up in full in the two reports linked.</p>
       <ul>
-        <li>Superseded facts are <strong>invalidated, never deleted</strong> (<code>invalid_at</code> + <code>superseded_by</code>), so the system can answer "what was believed when" and never serves a stale fact as current.</li>
-        <li>Every substantive claim carries a <strong>three-tier provenance tag</strong> — extracted (verbatim from a source), inferred (model synthesis), or ambiguous (insufficient evidence) — and agents may never upgrade their own claims to verified status; only the human can.</li>
-        <li>Memories carry <strong>staleness domains</strong> (vendor facts rot in ~30 days; historical facts don't), swept weekly by a scheduled job that queues re-verification instead of trusting recall.</li>
+        <li><strong>The gate caught a real over-fit (June 9, 2026).</strong> The SEO-writing skill's round-1 candidate passed held-out (0.318 → 0.727; train 0.349 → 0.821) and earned keep-advance. The round-2 candidate nudged train by +0.004, inside the noise floor of 0.017, and regressed held-out by 0.045, 2.7× the floor. Verdict: <code>discard-overfit</code>. <a href="writing/heldout-gate.html">Incident report →</a></li>
+        <li><strong>One formal promotion, human-acknowledged (July 4, 2026).</strong> Held-out 0.8247 → 0.9336. The acknowledgment in the log carries the rule I now operate under: no number may be stated that cannot be traced to a source.</li>
+        <li><strong>The gate also refuses (July 5, 2026).</strong> The next candidate scored 0.9520 against a re-measured baseline of 0.9563, inside the noise floor, and the machine declined to promote.</li>
+        <li><strong>Five held-out gate passes across three skill domains</strong> (structuring, verification, SEO), including a verification skill lifted 0.750 → 1.000 in two independent runs. These are gate passes, not promotions.</li>
+        <li><strong>Zero auto-promotions</strong> in the system's history. The promotion log has exactly one line.</li>
+        <li><strong>The judge itself regressed once and was caught by a cross-vendor reviewer (July 15, 2026),</strong> and a later same-vendor review of a batch of judging tools found zero must-fix issues where a cross-vendor review found eight, all reproduced by hand (August 1, 2026). <a href="writing/cross-vendor-review.html">Incident report →</a></li>
+      </ul>
+      <p>Scheduled infrastructure runs unattended under the same rules. The component registry, regenerated nightly by a script rather than written by hand, counted 20 skills, 11 scheduled jobs, 4 hooks and 70 scripts as of September 14, 2026. Three of the eleven jobs are judging or governance infrastructure: an unattended content-drafting job that fails closed behind a judge gate and stops at a pending-approval slip, a weekly staleness sweep that queues memories for re-verification, and a nightly regression gate on external outcomes. The kernel collects 234 tests (re-run September 25, 2026; the kernel last changed on August 1, 2026).</p>
+
+      <h2>The open-source slices <span class="tag tag--code">Public code</span></h2>
+      <p><a href="https://github.com/vince-ni/verification-spine">verification-spine</a> (MIT, v0.2.1, 40 tests) is the verdict logic extracted from the loop above: two fitness numbers become an auditable verdict through a noise floor, and promotion is coupled to that verdict plus an explicit acknowledgment. It went through two cross-vendor adversarial review rounds plus a third boundary-hardening pass (Unicode line-separator injection, boolean type bypass, and strict log read-back validation); every finding was reproduced by hand before being fixed and ships with its regression test.</p>
+      <p><a href="https://github.com/vince-ni/proofpecker">Proofpecker</a> (MIT, v0.1.0, Nov 2026) is the review slice extracted from Zen's verification workflow: a claim-based multi-model review toolkit asking <em>if the code were wrong, would this test still pass?</em> It isolates design, implementation, and evidence reviewers across providers (Codex, Claude Code, Gemini CLI, Ollama, and major APIs) and ships with an offline zero-API-key demo. Its November 25 controlled mutation experiment across two codebases is documented in <a href="writing/targeted-mutation-review.html">When the Reviewer Fails on a Passing Mutation Test</a>.</p>
+      <p>What the public fixtures prove and do not: the sanitized run-record fixtures in <code>verification-spine</code> (aggregate scores, per-run noise floors, and round structure from three SEO runs, not the evaluation cases themselves) let anyone recompute the four non-baseline verdicts from the shipped numbers, which makes those receipts mechanically reproducible. They do not independently attest that the private production events happened; that claim rests on me. Because the run records are public, they cannot serve as blind evidence for any future optimizer. The library does not provide the scoring function, does not generate a held-out set, cannot prove an acknowledger is human, and "append-only" describes the API, not the file. The exact boundary is written in its SECURITY.md.</p>
+
+      <h2>Memory with an expiry date <span class="tag tag--run">Running</span></h2>
+      <p>Agent memory here is plain Markdown with temporal governance, converging on the bi-temporal design Zep/Graphiti described for knowledge graphs (Rasmussen et al., 2025):</p>
+      <ul>
+        <li>Superseded facts are <strong>invalidated, never deleted</strong> (<code>invalid_at</code> + <code>superseded_by</code>), so the system can answer "what was believed when"; superseded facts stay readable but are no longer presented as current. This is bookkeeping, not a freshness guarantee.</li>
+        <li>Every substantive claim carries a <strong>three-tier provenance tag</strong>: extracted (verbatim from a source), inferred (model synthesis), or ambiguous (insufficient evidence). Agents may never upgrade their own claims to verified status; only the human can.</li>
+        <li>Memories carry <strong>staleness domains</strong> (vendor facts rot in about 30 days; historical facts do not), swept weekly by a scheduled job that queues re-verification instead of trusting recall.</li>
       </ul>
 
-      <h2>Autonomy that fails closed</h2>
-      <p>Unattended runs operate under layered constraints: OS-sandboxed egress, hard-denied send actions, and a versioned constitution the agents cannot edit (enforced by protected hooks). When an autonomous task hits a decision that belongs to the human, it doesn't guess — it writes a one-line <strong>pending-approval slip</strong> and stops. Publish authority never leaves the human.</p>
+      <h2>Autonomy that fails closed <span class="tag tag--run">Running</span></h2>
+      <p>Unattended runs operate under layered constraints: an OS-sandboxed egress allow-list for headless jobs, send-class commands denied by a hook and again by permission config, and a versioned constitution the agents cannot edit, enforced by protected hooks. When an autonomous task hits a decision that belongs to the human, it does not guess; it writes a one-line pending-approval slip and stops. Publish authority never leaves the human.</p>
+      <p>The rule that governs the layering: a mechanism (sandbox, permission denial, script-only writes) outranks a ritual (a check inside a fixed procedure), which outranks text (a rule written in a file). Before adding any boundary, the question is whether an agent or an attacker could route around it; if a different tool or phrasing gets past it, it is a best-effort layer, not a boundary.</p>
+      <p>One incident shaped this. Early on, Zen ran with full permissions, and in April 2026 I found that secrets had reached places the agent could read and, through it, the session transcripts. The fix at the time was to rotate everything, isolate the offending tool, and adopt one rule: secrets are typed only in my own terminal, never into any AI conversation. The mechanisms that followed were a secret scan on commits to the configuration repository and a scrubbing gate that any bulk consumer of transcripts must pass first. The customer-data boundary is a data-flow choice rather than an access-control proof: the daily store sync writes only aggregate fields such as order counts, revenue and inventory, never customer records.</p>
 
-      <h2>Cross-vendor adversarial review</h2>
-      <p>Builder and reviewer are models from different labs, and the trust is asymmetric: a reviewer's refutation is weighted far above its endorsement, because LLM judges share failure modes — agreement is not correctness. This pairing caught a real regression that self-review had passed — in the judge itself: a "fix" to a brand-canon lint script used Unicode NFKC normalization to defeat full-width evasion, and as a side effect folded ™ into TM, silently degrading the very rules the judge was meant to enforce (correct names false-flagged; a hard FAIL downgraded to WARN). The cross-vendor reviewer re-ran the patched judge against evasion and regression sets and caught it; the repair was redone with targeted character folding. When the judge regresses, only someone outside your model family is likely to notice. <a href="writing/cross-vendor-review.html">Full incident report →</a></p>
+      <h2>Cross-vendor adversarial review <span class="tag tag--run">Running</span></h2>
+      <p>Builder and reviewer are models from different labs, and the trust is asymmetric: a reviewer's refutation is weighted far above its endorsement, because model judges share failure modes and agreement is not correctness. This pairing caught a regression in the judge itself: a "fix" to a brand-canon lint script used Unicode NFKC normalization to defeat full-width evasion and, as a side effect, folded ™ into TM, silently degrading the very rules the judge enforced. The cross-vendor reviewer re-ran the patched judge against evasion and regression sets and caught it; the repair was redone with targeted character folding. What these incidents show is that this combination of a second-vendor reviewer and an execute-don't-read contract caught what my review missed; vendor diversity is a precaution whose independent contribution I have not measured, and it is not a security certification. <a href="writing/cross-vendor-review.html">Full incident report →</a></p>
+
+      <h2>What is designed, not built <span class="tag tag--design">Candidate</span></h2>
+      <p>In September 2026 I wrote the next architecture, Zen vNext, with one model as implementer and a model from a different vendor as independent reviewer; the target was frozen on September 19, 2026 as the single forward implementation target. Freezing fixes the target. It does not mean anything below is running.</p>
+      <p>The organizing principle, quoted from the candidate document: <em>"Maximum agency inside a minimum sufficient environment."</em> The model keeps its native reasoning and tools inside an approved environment; resources, identity, credentials, network and formal side effects are bounded by the execution environment, and command hooks are observation and secondary defense, not the root trust boundary.</p>
+      <p>The core object model replaces "a session" with five canonical objects:</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="The five canonical objects of Zen vNext">
+      <table>
+        <thead><tr><th>Object</th><th>Meaning</th><th>Is not</th></tr></thead>
+        <tbody>
+          <tr><td>Role</td><td>A persistent responsibility and quality contract across models</td><td>A bot, a model, a long-lived process</td></tr>
+          <tr><td>Task</td><td>Goal, acceptance, constraints, dependencies, scope</td><td>A mirror of a provider ticket</td></tr>
+          <tr><td>Run</td><td>The continuing solving state of one goal across executions</td><td>A session or a single model call</td></tr>
+          <tr><td>Execution</td><td>One concrete executor + harness + runtime attempt, with its observations</td><td>The whole Run; a failed Execution does not end the Run</td></tr>
+          <tr><td>Artifact</td><td>A durable result or evidence with source, version and verification reference</td><td>Proof of completion or acceptance</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>The sentence I keep in front of every status report: <strong>artifact exists ≠ technical review passed ≠ user accepted ≠ execution authorized ≠ formal knowledge published.</strong> These are five facts that cannot substitute for one another, not five steps every task must walk through. Design note: <a href="writing/task-run-execution.html">When the Agent Stops, the Work Should Not Disappear</a>.</p>
+      <p>Also candidate: a context compiler that assembles, deterministically and from verified identity and scope, the requirement revision, applicable decisions, evidence and completed work, so that switching models does not mean the human carries the conversation; and a coding contract under which high-autonomy work produces candidates that reach main only through a deterministic check, an optional verifier, and a separate promotion.</p>
+      <p>Status, in the documents' own words: the real end-to-end slice is <strong>NOT RUN</strong>; the authenticated runtime stage is <strong>BLOCKED / NOT YET VERIFIED</strong>; Task is not yet a canonical runtime object and Execution is still a partial observation; one rule split is marked <strong>NEEDS_USER_CONFIRMATION</strong> and may not be described as approved. The candidate added three minimal Run fields in an isolated verification store, and the document says of them: a field existing is not a service existing.</p>
+
+      <h2>How to check</h2>
+      <ul>
+        <li>Run the public gate: <code>git clone https://github.com/vince-ni/verification-spine &amp;&amp; cd verification-spine &amp;&amp; pip install -e '.[test]' &amp;&amp; pytest -q</code>. The fixture replay in <code>tests/test_fixtures.py</code> recomputes the four non-baseline verdicts of the three SEO runs (June 9, July 4, July 5) from the shipped v0.2.1 numbers; the other skill domains on this page are not in the fixtures.</li>
+        <li>Run the review toolkit offline: install <a href="https://github.com/vince-ni/proofpecker">Proofpecker</a> and run <code>proofpecker demo</code> (zero API keys required) to inspect claim-based review packets and follow-up receipts.</li>
+        <li>Read the three finished empirical reports (<a href="writing/heldout-gate.html">heldout-gate</a>, <a href="writing/cross-vendor-review.html">cross-vendor-review</a>, <a href="writing/targeted-mutation-review.html">targeted-mutation-review</a>); each states what is measured, what is inferred, and what is n-of-1.</li>
+        <li>What cannot be checked from outside: the private run logs, the promotion log, the component registry, and the vNext documents. I can walk through any of them in conversation.</li>
+      </ul>
+
+      <h2>What is missing <span class="tag tag--gap">Gap</span></h2>
+      <ul>
+        <li>This is a one-person system; held-out sets are single- to double-digit cases. The mechanism demonstrates discipline, not statistical power.</li>
+        <li>Fitness is rubric pass-rate on deterministic checks, which can itself be gamed; that is why promotion keeps a human in the loop.</li>
+        <li>Reusing a held-out set's pass/fail as feedback over many rounds can still over-fit; rotation and adversarial case generation are unfinished.</li>
+        <li>No recovery experiment has been run for the vNext continuity design; the durability claims are design claims.</li>
+        <li>No organizational-scale evidence. Whether any of this survives a team is the question I want a job to answer.</li>
+      </ul>
 
       <h2>Where this sits relative to the field</h2>
-      <p>The components rhyme with the current frontier: three-tier/file-based memory (Letta's lineage), bi-temporal fact invalidation (Zep/Graphiti), reflective prompt evolution with held-out validation (GEPA, ICLR 2026). I built on those ideas rather than claiming them. What I'd argue is genuinely uncommon is the <strong>governance composition at production scale-of-one</strong>: executor-forbidden evals, human-anchored promotion, provenance-typed memory, and fail-closed autonomy, all running daily against real stakes — my own money, customers, and reputation — rather than a benchmark.</p>
+      <p>The components rhyme with current practice: file-based tiered memory (Letta's lineage), bi-temporal fact invalidation (Zep/Graphiti), reflective prompt evolution with held-out validation (GEPA, ICLR 2026). I built on those ideas rather than claiming them. What I would argue is less common is the governance composition at a scale of one: executor-forbidden evals, human-anchored promotion, provenance-typed memory, and fail-closed autonomy, running daily against my own money and reputation rather than a benchmark.</p>
 
       <h2>What's deliberately not here</h2>
-      <p>The private implementation, the personal-life integration, and the business-specific strategy layers are omitted. If you want to go deep on the architecture, ask — that conversation is the point of this page.</p>
+      <p>The private implementation, the personal-life integration, and the business-specific strategy layers are omitted. If you want to go deep on the architecture, ask; that conversation is the point of this page.</p>
     </div>
 
     <footer class="article-footer">
-      <p>Vince (Shenjunyan) Ni · <a href="https://www.linkedin.com/in/shenjunyan-ni-b62a28126/">LinkedIn</a> · <a href="https://furizen.com">Furizen</a> · <a href="mailto:ni.growth@outlook.com">ni.growth@outlook.com</a></p>
+      <p>Vince (Shenjunyan) Ni · <a href="index.html">Home</a> · <a href="https://github.com/vince-ni/verification-spine">verification-spine</a> · <a href="https://www.linkedin.com/in/shenjunyan-ni-b62a28126/">LinkedIn</a> · <a href="mailto:ni.growth@outlook.com">ni.growth@outlook.com</a></p>
+      <p class="footer__license">Text © Vince (Shenjunyan) Ni, licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; cite with the page URL and date. Code samples MIT.</p>
     </footer>
   </main>
 </body>

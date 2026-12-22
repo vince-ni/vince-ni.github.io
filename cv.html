@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CV · Vince Ni</title>
+  <meta name="description" content="Curriculum vitae of Vince (Shenjunyan) Ni: experience, education, skills. Print this page for a single-column PDF.">
+  <meta name="author" content="Vince Ni (Shenjunyan Ni)">
+  <meta property="og:title" content="Vince Ni — CV">
+  <meta property="og:description" content="Experience, education and skills. Print for a PDF.">
+  <meta property="og:type" content="profile">
+  <meta property="og:url" content="https://vince-ni.github.io/cv.html">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="print.css" media="print">
+</head>
+<body>
+  <main class="container">
+
+    <header class="hero hero--cv">
+      <a class="article-back" href="index.html">← Vince Ni</a>
+      <h1 class="hero__name">Vince Ni</h1>
+      <p class="hero__tagline">Product owner for agent reliability and the judging layer.</p>
+      <p class="hero__sub">Nine years across product and engineering, including two founder runs: co-founder of Good Kids Education, founder of Furizen. Johns Hopkins M.S. in Data Analytics &amp; Policy, Top 5%. Selected work and writing are on the <a href="index.html">home page</a>; this page is the plain CV.</p>
+      <ul class="hero__meta">
+        <li><span class="hero__meta-text">Shanghai · 15 yrs in the US (US work authorization)</span></li>
+        <li><a href="mailto:ni.growth@outlook.com">ni.growth@outlook.com</a></li>
+        <li><a href="https://www.linkedin.com/in/shenjunyan-ni-b62a28126/">LinkedIn</a></li>
+        <li><a href="https://github.com/vince-ni">GitHub</a></li>
+        <li><a href="https://vince-ni.github.io">vince-ni.github.io</a></li>
+      </ul>
+      <a href="#" class="print-cta" onclick="window.print(); return false;">↓ Download as PDF</a>
+    </header>
+
+    <section class="section" id="experience">
+      <h2 class="section__title">Experience</h2>
+      <div class="experience">
+        <div class="experience__role">
+          <p class="experience__period">May 2024 – Present</p>
+          <div>
+            <p class="experience__title">Founder &amp; AI Product Lead, Furizen (US DTC pet brand)</p>
+            <p class="experience__note">Built the brand end to end: positioning, storefront, supply chain, compliance, growth. Designed the 100-Night Trial's three-layer risk control and an AI-assisted pricing framework with a Day-30 rollback checkpoint. Runs the business on a self-built agent system with no engineering team.</p>
+          </div>
+        </div>
+        <div class="experience__role">
+          <p class="experience__period">Jun 2017 – Jun 2025</p>
+          <div>
+            <p class="experience__title">Co-Founder &amp; Product Manager, Good Kids Education (US-bound advisory, $100K ACV · Minnesota, hybrid)</p>
+            <p class="experience__note">2017–2019 as founding engineer (company website, internal service systems); 2019–2025 as co-founder and product manager. Led the AI service product: RAG over fine-tuning, three-tier confidence routing with a hard human override on sensitive topics; 78% autonomous resolution, 95% CSAT (+15 pts above target), and 62% lower per-query inference cost via token audits, helping lift mentor capacity from 1:2 to 1:10. Unbundled the single package into four modular tiers, lifting renewal from ~50% to 80%+. Surfaced the payer-vs-user gap through 100+ interviews and shipped a parent-communication dashboard in one quarter with 0.5 engineer, evolving into a 6-role workflow workbench. Leave-of-absence Jan 2020 – Jan 2021 for the Haimo role; stepped back from operations May 2024, formal exit Jun 2025.</p>
+          </div>
+        </div>
+        <div class="experience__role">
+          <p class="experience__period">Jan 2020 – Jan 2021</p>
+          <div>
+            <p class="experience__title">Technical Product Manager, Haimo Data Technology (B2B events marketplace)</p>
+            <p class="experience__note">Led a recommendation engine from zero: dual-channel recall to personalized push, platform transaction volume +40%. Consolidated a sprawling metric set into 5 owned north-star metrics. Shipped a COVID pivot in eight weeks by reusing trusted modules.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="projects">
+      <h2 class="section__title">Selected Projects</h2>
+      <div class="experience">
+        <div class="experience__role">
+          <p class="experience__period">2024 – Present</p>
+          <div>
+            <p class="experience__title">Zen — personal agent system with a judging layer</p>
+            <p class="experience__note">Held-out promotion gate with a noise floor and human-acknowledged promotion; provenance-typed memory with bi-temporal invalidation; fail-closed unattended runs. Kernel: 234 tests collected (Sep 2026). Project page: <a href="zen.html">vince-ni.github.io/zen.html</a>.</p>
+          </div>
+        </div>
+        <div class="experience__role">
+          <p class="experience__period">Aug 2026</p>
+          <div>
+            <p class="experience__title">verification-spine — open-source held-out promotion gate</p>
+            <p class="experience__note">MIT, v0.2.1, 40 tests, public CI; verdict logic extracted from Zen, hardened through cross-vendor adversarial review and boundary testing. <a href="https://github.com/vince-ni/verification-spine">github.com/vince-ni/verification-spine</a>.</p>
+          </div>
+        </div>
+        <div class="experience__role">
+          <p class="experience__period">Nov 2026</p>
+          <div>
+            <p class="experience__title">Proofpecker — claim-based multi-model review toolkit</p>
+            <p class="experience__note">MIT, v0.1.0, zero-dependency CLI &amp; agent skill (Codex / Claude Code / Gemini CLI / Ollama &amp; major APIs). Isolates design, implementation, and evidence reviewers to test whether checks catch broken code; validated with targeted mutation experiments. <a href="https://github.com/vince-ni/proofpecker">github.com/vince-ni/proofpecker</a>.</p>
+          </div>
+        </div>
+        <div class="experience__role">
+          <p class="experience__period">2026</p>
+          <div>
+            <p class="experience__title">PixelPal — open-source macOS observational AI companion</p>
+            <p class="experience__note">Swift native app, 94 tests with public CI; watches local terminal agent sessions under a strict zero-content privacy boundary (exit codes and timings only). <a href="https://github.com/vince-ni/PixelPal">github.com/vince-ni/PixelPal</a>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="education">
+      <h2 class="section__title">Education</h2>
+      <div class="education">
+        <p><strong>Johns Hopkins University</strong> — M.S. Data Analytics &amp; Policy</p>
+        <p class="education__meta">GPA 3.85 / 4.0 (Top 5%) · 2021–2022</p>
+        <p class="education__detail">Coursework focus: data privacy, compliance &amp; governance — healthcare data (HIPAA) and intelligence policy.</p>
+      </div>
+      <div class="education">
+        <p><strong>Metropolitan State University</strong> — B.S. Computer Application Development</p>
+        <p class="education__meta">Honors Graduate · 2016–2018</p>
+      </div>
+    </section>
+
+    <section class="section" id="skills">
+      <h2 class="section__title">Skills</h2>
+      <div class="skills">
+        <div class="skills__col">
+          <h3 class="skills__col-title">Evals &amp; AI Systems</h3>
+          <ul>
+            <li>Held-out eval gates, noise-floor verdicts, LLM-as-judge calibration</li>
+            <li>Multi-provider routing, agent orchestration, MCP, RAG, prompt engineering</li>
+            <li>Confidence routing, human-in-the-loop promotion, responsible deployment</li>
+          </ul>
+        </div>
+        <div class="skills__col">
+          <h3 class="skills__col-title">Engineering &amp; Data</h3>
+          <ul>
+            <li>Python, SQL, Bash, Node.js, Shopify API, n8n</li>
+            <li>Multi-provider AI agents (Codex, Gemini, Ollama, Claude Code), Git, CI</li>
+            <li>Vector search, recommendation systems, A/B testing, funnel analysis</li>
+          </ul>
+        </div>
+        <div class="skills__col">
+          <h3 class="skills__col-title">Product Craft</h3>
+          <ul>
+            <li>0→1 product development, data-driven pricing, GTM strategy</li>
+            <li>User research, experimentation, stakeholder alignment</li>
+            <li>Cross-functional leadership without direct authority</li>
+          </ul>
+        </div>
+      </div>
+      <p class="skills__lang"><strong>Languages:</strong> Native Mandarin · Fluent English (15 years in the US, since high school)</p>
+    </section>
+
+    <footer class="footer">
+      <p>Last updated December 2026 · <a href="#" onclick="window.print(); return false;">Print to PDF</a> · <a href="index.html">Home</a></p>
+      <p class="footer__license">Text © Vince (Shenjunyan) Ni, licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; cite with the page URL and date. Code samples MIT.</p>
+    </footer>
+
+  </main>
+</body>
+</html>
