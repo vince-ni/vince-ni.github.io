@@ -191,7 +191,8 @@
   .section--contact,
   .footer,
   .hero__status,
-  .print-cta {
+  .print-cta,
+  .cv-actions {
     display: none;
   }
 

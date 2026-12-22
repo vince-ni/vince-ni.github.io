@@ -540,6 +540,33 @@ a:focus-visible {
   transform: translateY(-1px);
 }
 
+.cv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.hero__meta-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.625rem 1.05rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: border-color var(--duration) var(--ease), color var(--duration) var(--ease), transform var(--duration) var(--ease);
+}
+
+.hero__meta-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateY(-1px);
+}
+
 .hero--cv .article-back {
   display: inline-block;
   font-size: 0.875rem;
