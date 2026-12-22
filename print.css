@@ -6,6 +6,7 @@
   body {
     background: white;
     color: black;
+    border-top: none;
     font-size: 10pt;
     line-height: 1.4;
     -webkit-print-color-adjust: exact;
@@ -66,7 +67,8 @@
   }
 
   .article-back,
-  .hero--cv .article-back {
+  .hero--cv .article-back,
+  .topbar {
     display: none;
   }
 

@@ -86,15 +86,25 @@
   color: var(--text);
 }
 
-/* Page-level status block: status / evidence / confidence / last verified. */
+/* Page-level status block: precision Swiss verification ledger. */
 .page-status {
+  position: relative;
+  overflow: hidden;
   margin: 1.5rem 0 0;
-  padding: 1rem 1.25rem;
+  padding: 1rem 1.35rem 1rem 1.5rem;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--bg-elevated);
   font-size: 0.875rem;
   line-height: 1.6;
+}
+
+.page-status::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--accent);
 }
 
 .page-status div {
