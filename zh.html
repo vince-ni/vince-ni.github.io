@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vince Ni — AI、产品和人的判断</title>
+  <meta name="description" content="Vince Ni 的个人网站。用一年的思考、产品实验和开源项目，记录人与 AI 怎样一起成长。">
+  <meta name="author" content="Vince Ni">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Vince Ni — AI、产品和人的判断">
+  <meta property="og:description" content="把事情交给 AI 以后，我自己学会了什么？">
+  <meta property="og:type" content="profile">
+  <meta property="og:url" content="https://vince-ni.github.io/zh.html">
+
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="article.css">
+  <link rel="stylesheet" href="essays.css">
+  <link rel="canonical" href="https://vince-ni.github.io/zh.html">
+  <link rel="stylesheet" href="journal.css">
+  <link rel="alternate" hreflang="en" href="https://vince-ni.github.io/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://vince-ni.github.io/zh.html">
+</head>
+<body class="home">
+  <a class="skip" href="#about">跳至正文</a>
+  <div class="shell">
+    <aside class="rail" aria-label="个人简介和导航">
+      <div class="rail__brand">
+        <a class="monogram" href="zh.html" aria-label="Vince Ni 首页">VN</a>
+        <div class="rail__name">Vince Ni</div>
+        <p class="rail__role">AI 产品经理<br>智能体可靠性与评估</p>
+      </div>
+      <nav aria-label="页面导航">
+        <ul class="rail__nav">
+          <li><a href="#about"><span class="rail__idx">01</span>关于我</a></li>
+          <li><a href="#writing"><span class="rail__idx">02</span>文章</a></li>
+          <li><a href="#projects"><span class="rail__idx">03</span>项目</a></li>
+          <li><a href="#experiments"><span class="rail__idx">04</span>实验</a></li>
+          <li><a href="#revisions"><span class="rail__idx">05</span>修订</a></li>
+          <li><a href="#now"><span class="rail__idx">06</span>近况</a></li>
+        </ul>
+      </nav>
+      <ul class="rail__links">
+        <li><a href="cv.html"><span>简历</span><span>→</span></a></li>
+        <li><a href="https://github.com/vince-ni"><span>GitHub</span><span>↗</span></a></li>
+        <li><a href="https://www.linkedin.com/in/shenjunyan-ni-b62a28126/"><span>LinkedIn</span><span>↗</span></a></li>
+      </ul>
+    </aside>
+
+    <main class="canvas">
+      <header id="about" class="lead">
+        <div class="edition"><a class="home-lang" lang="en" hreflang="en" href="index.html">English</a>产品设计与人的判断</div>
+        <h1>把事情交给 AI 以后，<em>我学会了什么？</em></h1>
+        <p>我是 Vince，做产品，也自己创业。我做工具来检查 AI 智能体的工作。这里记录我把哪些决定交给了它，哪些留给自己，以及怎样看出自己的判断有没有进步。</p>
+        <div class="lead-links">
+          <a class="read" href="writing/looking-back.zh.html">从四个问题读起 <span aria-hidden="true">→</span></a>
+          <a class="read" href="writing/index.zh.html#year">按时间读 41 条思考 <span aria-hidden="true">↗</span></a>
+        </div>
+        <svg class="orbit" viewBox="0 0 250 252" aria-hidden="true">
+          <circle cx="155" cy="86" r="59" fill="var(--accent)" />
+          <g fill="none" stroke="currentColor" stroke-width=".95">
+            <ellipse cx="125" cy="131" rx="106" ry="28.00" transform="rotate(-55.00 125 131)" />
+            <ellipse cx="125" cy="131" rx="106" ry="29.25" transform="rotate(-52.45 125 131)" />
+            <ellipse cx="125" cy="131" rx="106" ry="30.50" transform="rotate(-49.90 125 131)" />
+            <ellipse cx="125" cy="131" rx="106" ry="31.75" transform="rotate(-47.35 125 131)" />
+            <ellipse cx="125" cy="131" rx="106" ry="33.00" transform="rotate(-44.80 125 131)" />
+            <ellipse cx="125" cy="131" rx="106" ry="34.25" transform="rotate(-42.25 125 131)" />
+            <ellipse cx="125" cy="131" rx="106" ry="35.50" transform="rotate(-39.70 125 131)" />
+            <ellipse cx="125" cy="131" rx="106" ry="36.75" transform="rotate(-37.15 125 131)" />
+            <ellipse cx="125" cy="131" rx="106" ry="38.00" transform="rotate(-34.60 125 131)" />
+            <ellipse cx="125" cy="131" rx="106" ry="39.25" transform="rotate(-32.05 125 131)" />
+            <ellipse cx="125" cy="131" rx="106" ry="40.50" transform="rotate(-29.50 125 131)" />
+            <ellipse cx="125" cy="131" rx="106" ry="41.75" transform="rotate(-26.95 125 131)" />
+            <ellipse cx="125" cy="131" rx="106" ry="43.00" transform="rotate(-24.40 125 131)" />
+            <ellipse cx="125" cy="131" rx="106" ry="44.25" transform="rotate(-21.85 125 131)" />
+            <ellipse cx="125" cy="131" rx="106" ry="45.50" transform="rotate(-19.30 125 131)" />
+            <ellipse cx="125" cy="131" rx="106" ry="46.75" transform="rotate(-16.75 125 131)" />
+            <ellipse cx="125" cy="131" rx="106" ry="48.00" transform="rotate(-14.20 125 131)" />
+            <ellipse cx="125" cy="131" rx="106" ry="49.25" transform="rotate(-11.65 125 131)" />
+            <ellipse cx="125" cy="131" rx="106" ry="50.50" transform="rotate(-9.10 125 131)" />
+            <ellipse cx="125" cy="131" rx="106" ry="51.75" transform="rotate(-6.55 125 131)" />
+            <ellipse cx="125" cy="131" rx="106" ry="53.00" transform="rotate(-4.00 125 131)" />
+            <ellipse cx="125" cy="131" rx="106" ry="54.25" transform="rotate(-1.45 125 131)" />
+            <ellipse cx="125" cy="131" rx="106" ry="55.50" transform="rotate(1.10 125 131)" />
+            <ellipse cx="125" cy="131" rx="106" ry="56.75" transform="rotate(3.65 125 131)" />
+            <ellipse cx="125" cy="131" rx="106" ry="58.00" transform="rotate(6.20 125 131)" />
+          </g>
+          <path d="M27 222 222 27" stroke="var(--accent)" stroke-width="1.5"/>
+          <circle cx="28" cy="221" r="5" fill="currentColor" />
+        </svg>
+      </header>
+
+      <section class="section" id="writing">
+        <h2 class="section__title">02 / 文章</h2>
+        <div class="guide-home">
+          <div class="collection-head">
+            <h3><a href="writing/looking-back.zh.html">这一年，我追问过什么</a></h3>
+            <span>2026 &nbsp; / &nbsp; 年度导读</span>
+          </div>
+          <p>我把一年里的笔记和九份公开资料放在一起看。从今天就能试的小实验，读到可能要等几年才有答案的商业判断。</p>
+      <ol class="routes">
+        <li><a href="writing/looking-back.zh.html#practice"><span class="route-n">01</span><span>AI 帮我做对了，我学会了吗？</span><span class="route-tag">研究有适用范围 ↗</span></a></li>
+        <li><a href="writing/looking-back.zh.html#test"><span class="route-n">02</span><span>检查通过了，哪儿还能出错？</span><span class="route-tag">部分得到支持 ↗</span></a></li>
+        <li><a href="writing/looking-back.zh.html#handoff"><span class="route-n">03</span><span>原来的 AI 不在了，我能接手吗？</span><span class="route-tag">已有更早实践 ↗</span></a></li>
+        <li><a href="writing/looking-back.zh.html#market"><span class="route-n">04</span><span>下一次购买，谁能影响决定？</span><span class="route-tag">商业判断待验证 ↗</span></a></li>
+      </ol>
+
+          <p class="jump"><a href="writing/index.zh.html">翻阅 2026 年思考时间线 →</a> &nbsp; · &nbsp; <a href="writing/index.html" lang="en" hreflang="en">Timeline in English</a></p>
+        </div>
+        <div class="collection-head">
+          <h3>人和 AI 一起成长</h3><span>2026.12.28 · 中英双语</span>
+        </div>
+        <ol class="entries">
+          <li class="entry">
+            <span class="entry-no">01</span>
+            <div>
+              <h3><a href="writing/keep-the-practice.zh.html">哪一步，我还想自己做？</a></h3>
+              <p>有时，AI 替我省下的那一步，恰好是我最想练会的本事。</p>
+              <a class="cn-link" href="writing/keep-the-practice.html" lang="en" hreflang="en">What should I still do myself? ↗</a>
+            </div>
+          </li>
+          <li class="entry">
+            <span class="entry-no">02</span>
+            <div>
+              <h3><a href="writing/what-would-change-my-mind.zh.html">什么证据会让我改主意？</a></h3>
+              <p>一个解释听起来很有道理，离值得照着做，还有三个问题。</p>
+              <a class="cn-link" href="writing/what-would-change-my-mind.html" lang="en" hreflang="en">What would change my mind? ↗</a>
+            </div>
+          </li>
+          <li class="entry">
+            <span class="entry-no">03</span>
+            <div>
+              <h3><a href="writing/the-next-decision.zh.html">下一次做决定，我会问谁？</a></h3>
+              <p>一个 AI 每天都能替我开空调。过几年换新机时，我会让它帮我选吗？</p>
+              <a class="cn-link" href="writing/the-next-decision.html" lang="en" hreflang="en">Who gets the next decision? ↗</a>
+            </div>
+          </li>
+        </ol>
+        <p class="jump">按日期阅读 <a href="writing/index.zh.html#year">思考时间线</a>，或直接看<a href="#experiments">实验和技术记录</a>。</p>
+      </section>
+      <section class="section" id="projects">
+        <h2 class="section__title">03 / 项目</h2>
+        <h3 class="minor-title" id="open-source">开源项目</h3>
+        <div class="oss-grid">
+          <article class="work" id="proofpecker">
+            <h3 class="work__title"><a href="https://github.com/vince-ni/proofpecker">Proofpecker</a></h3>
+            <p class="work__meta">MIT · v0.1.0</p>
+            <p class="work__body">把设计、实现和证据分开交给模型审查。假如我故意改错一行代码，这个测试还能通过吗？<a href="writing/targeted-mutation-review.html">看实验经过（英文）</a></p>
+          </article>
+          <article class="work" id="verification-spine">
+            <h3 class="work__title"><a href="https://github.com/vince-ni/verification-spine">verification-spine</a></h3>
+            <p class="work__meta">MIT · v0.2.1</p>
+            <p class="work__body">用一组公开样例重算一次评估结论。分数先要超过噪声范围，改动真正投入使用前还要得到明确确认。样例可以检验计算过程，原事件有单独的证据边界。</p>
+          </article>
+          <article class="work work--span" id="pixelpal">
+            <h3 class="work__title"><a href="https://github.com/vince-ni/PixelPal">PixelPal</a></h3>
+            <p class="work__meta">MIT · macOS · Swift</p>
+            <p class="work__body">一个陪着编程的小工具。利用本地任务的退出状态和用时，给出轻量反馈和休息提示。无需读取代码、文件内容或提示词。</p>
+          </article>
+        </div>
+        <div id="track-record" class="brief">
+          <h3 class="minor-title" id="product-work">产品实践</h3>
+          <p>从客服、教育和推荐产品，到自己经营一个品牌，我常常碰到同一个问题。眼前这个数字，究竟衡量了谁的困难？ <a href="cv.html">查看英文简历 →</a></p>
+        </div>
+        <div id="zen" class="brief">
+          <h3 class="minor-title"><a href="zen.html">Zen</a></h3>
+          <p>个人智能体系统在一个阶段的设计记录。自动检查通过后，谁来决定要不要真正采用这次改动？ <a href="zen.html">读英文设计记录 →</a></p>
+        </div>
+      </section>
+      <section class="section" id="experiments">
+        <h2 class="section__title">04 / 实验</h2>
+        <p class="context">一份实验、一项设计提案和两次事件复盘。原文为英文，附有证据和局限。</p>
+        <ol class="entries">
+          <li class="entry"><span class="entry-no">01</span>
+            <div><h3><a href="writing/targeted-mutation-review.html">测试找到了错误，评审为什么又错了？</a></h3>
+              <p>11 月 · 实验记录</p>
+              <p>故意在代码里引入错误，测试如愿发现了它。评审模型却把预期内的失败当成了需要拦截的缺陷。</p>
+            </div>
+          </li>
+          <li class="entry"><span class="entry-no">02</span>
+            <div><h3><a href="writing/task-run-execution.html">助手停下后怎样保留工作进度？</a></h3>
+              <p>9 月 · 设计提案</p>
+              <p>把任务目标和进度独立保存，尝试让下一次执行接手中断的工作。文中给出了恢复测试的设计。</p>
+            </div>
+          </li>
+          <li class="entry"><span class="entry-no">03</span>
+            <div><h3><a href="writing/cross-vendor-review.html">当判断对错的工具本身出错</a></h3>
+              <p>8 月 · 事件复盘</p>
+              <p>同一处改动，自查放过了错误，换一个模型重跑测试发现了它。两项条件一起改变，无法单独归因。</p>
+            </div>
+          </li>
+          <li class="entry"><span class="entry-no">04</span>
+            <div><h3><a href="writing/heldout-gate.html">一次看似进步的退步</a></h3>
+              <p>8 月 · 事件复盘</p>
+              <p>优化后的结果看似进步。用一组没参与优化的样例复查，才发现了退步。</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+      <section class="section" id="revisions">
+        <h2 class="section__title">05 / 修订</h2>
+        <h3 class="minor-title">证据能支持到哪一步</h3>
+        <div class="revision">
+          <time datetime="2026-09">2026.09</time>
+          <div><h4><a href="writing/heldout-gate.html">重算一次结论</a></h4><p>补充公开样例能复现的范围，修正了对样例取值的说明。</p></div>
+        </div>
+        <div class="revision">
+          <time datetime="2026-09">2026.09</time>
+          <div><h4><a href="writing/cross-vendor-review.html">究竟是谁找到了错误？</a></h4><p>复盘时拆开了更换评审模型和改变检查流程的作用，标明无法单独推断的部分。</p></div>
+        </div>
+      </section>
+      <section class="section" id="now">
+        <h2 class="section__title">06 / 近况</h2>
+        <div class="brief">
+          <h3 class="minor-title">我正在想的一个问题</h3>
+          <p>AI 助手中途停了，怎样的记录才足以让一个人接着做？我想收集一种特别的例子，所有细节都还在，人却依然不知道下一步该做什么。<a href="writing/looking-back.zh.html#handoff">看这条思路怎么变过 →</a></p>
+          <p><a href="https://github.com/vince-ni">GitHub ↗</a> &nbsp; · &nbsp; <a href="https://www.linkedin.com/in/shenjunyan-ni-b62a28126/">LinkedIn ↗</a> &nbsp; · &nbsp; <a href="cv.html">英文简历 →</a></p>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <p>2026 年 12 月 · <a href="#about">回到顶部 ↑</a> · <a href="https://github.com/vince-ni/vince-ni.github.io">网站源代码</a></p>
+        <p class="footer__license">文字 © Vince Ni · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 示例代码 MIT</p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

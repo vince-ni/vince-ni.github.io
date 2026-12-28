@@ -249,6 +249,8 @@
   line-height: 1.6;
 }
 
+.prose :not(pre) > code { overflow-wrap: anywhere; }
+
 .prose code {
   font-family: 'SF Mono', SFMono-Regular, ui-monospace, Menlo, Consolas, monospace;
   font-size: 0.875em;
